@@ -110,11 +110,27 @@ h3 { font-size: 15px; line-height: 1.4; }
 .footer nav { display: flex; gap: 20px; }
 
 /* ASCII fish layer, behind everything */
-.tank { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; }
-.fish { position: absolute; left: 0; top: 0; margin: 0; font: 16px/1.1 "JetBrains Mono", ui-monospace, monospace; color: rgba(247,247,247,.42); white-space: pre; will-change: transform; }
-.fish--ghost { color: rgba(247,247,247,.5); }
-.bubble { position: absolute; font-size: 12px; color: rgba(247,247,247,.3); animation: rise 2.6s ease-out forwards; }
+.tank { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; --fish-size: 16px; --fish-color: #f7f7f7; --fish-alpha: .42; }
+.fish { position: absolute; left: 0; top: 0; margin: 0; font: var(--fish-size)/1.1 "JetBrains Mono", ui-monospace, monospace; color: color-mix(in srgb, var(--fish-color) calc(var(--fish-alpha) * 100%), transparent); white-space: pre; will-change: transform; }
+.bubble { position: absolute; font-size: 12px; color: color-mix(in srgb, var(--fish-color) 30%, transparent); animation: rise 2.6s ease-out forwards; }
 @keyframes rise { to { transform: translate(6px, -70px); opacity: 0; } }
+
+/* Fish tweak panel (?tweak) */
+.tweak { position: fixed; right: 16px; bottom: 16px; z-index: 50; width: 280px; max-height: calc(100vh - 96px); overflow: auto; background: rgba(20,20,20,.96); border: 1px solid var(--line); border-radius: 12px; font-size: 11px; color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.tweak__head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: inherit; }
+.tweak__head button { background: none; border: 0; color: var(--ink); font: inherit; font-size: 16px; width: 28px; height: 28px; cursor: pointer; }
+.tweak.is-min .tweak__body { display: none; }
+.tweak.is-min { width: auto; }
+.tweak__body { padding: 6px 14px 14px; }
+.tweak__hint { color: var(--muted); margin: 6px 0 4px; }
+.tweak h4 { font-weight: 500; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin: 14px 0 6px; }
+.tweak label { display: grid; grid-template-columns: 1fr 96px 34px; align-items: center; gap: 8px; padding: 3px 0; }
+.tweak input[type=range] { width: 100%; accent-color: var(--ink); }
+.tweak input[type=color] { width: 96px; height: 22px; border: 1px solid var(--line); background: none; padding: 0; }
+.tweak output { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tweak__btns { display: flex; gap: 8px; margin-top: 14px; }
+.tweak__btns button { flex: 1; min-height: 32px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.tweak__btns button:hover { border-color: var(--ink); }
 main, .agent, .footer { position: relative; z-index: 1; }
 
 /* Agent view */
