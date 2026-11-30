@@ -112,6 +112,7 @@ h3 { font-size: 15px; line-height: 1.4; }
 /* ASCII fish layer, behind everything */
 .tank { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; opacity: 0; --fish-size: 16px; --fish-color: #f7f7f7; --fish-alpha: .42; }
 .fish { position: absolute; left: 0; top: 0; margin: 0; font: var(--fish-size)/1.1 "JetBrains Mono", ui-monospace, monospace; color: color-mix(in srgb, var(--fish-color) calc(var(--fish-alpha) * 100%), transparent); white-space: pre; will-change: transform; }
+.seg { position: absolute; left: 0; top: 0; font: var(--fish-size)/1 "JetBrains Mono", ui-monospace, monospace; color: color-mix(in srgb, var(--fish-color) calc(var(--fish-alpha) * 100%), transparent); will-change: transform; }
 .bubble { position: absolute; font-size: 12px; color: color-mix(in srgb, var(--fish-color) 30%, transparent); animation: rise 2.6s ease-out forwards; }
 @keyframes rise { to { transform: translate(6px, -70px); opacity: 0; } }
 
