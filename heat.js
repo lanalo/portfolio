@@ -20,16 +20,16 @@
   const THERMAL = ['#3a4fb8', '#7b45b0', '#d0507a', '#f08a3c', '#ffd27a', '#ffffff'];
 
   const DEFAULTS = {
-    symbols: 'classic', ramp: ' .:-=+*#%@', motion: 'default', palette: 'two',
-    cell: 14, opacity: 0.6, color: '#f7f7f7', hot: '#ffb38a',
-    heat: 0.55, radius: 2.5, boost: 4, fullAt: 1200,
-    spread: 0.35, cooling: 0.965, rise: 0.15,
-    flicker: false, flickerAmt: 0.5,
-    reveal: false, message: 'Lana Loncar · Outcomes over aesthetics · Process over heroics · Teams that scale · Pace work to the problem · ',
+    symbols: 'custom', ramp: ' LLV', motion: 'ink', palette: 'thermal',
+    cell: 10, opacity: 0.4, color: '#f7f7f7', hot: '#ffb38a',
+    heat: 0.75, radius: 2.5, boost: 1.5, fullAt: 1850,
+    spread: 0.3, cooling: 0.995, rise: 0.14,
+    flicker: true, flickerAmt: 0.5,
+    reveal: false, message: 'Lana Loncar · Ship into the structure you have · One surface, one goal · Monetization is part of the journey · Order from beginner to advanced · ',
     ambient: false, ambientAmt: 0.12,
     flow: false, flowAmt: 0.6,
-    bursts: false, burstAmt: 1,
-    hoverHeat: false, hoverAmt: 0.25
+    bursts: true, burstAmt: 1,
+    hoverHeat: false, hoverAmt: 0.9
   };
 
   // [type, key, label, extra, options]  h = heading, sel, txt, col, chk, rng
