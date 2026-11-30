@@ -88,4 +88,25 @@
     };
     setTimeout(blink, 2000);
   }
+
+  // Selfie flipbook: flicks through snapshots, each landing at a slight tilt.
+  // Faster on hover; click to shuffle. Still under reduced motion.
+  const flipEl = document.querySelector('.flip');
+  if (flipEl) {
+    const img = flipEl.querySelector('img');
+    const N = 19, srcs = Array.from({ length: N }, (_, i) => `assets/selfies/${String(i + 1).padStart(2, '0')}.jpg`);
+    srcs.forEach(s => { const p = new Image(); p.src = s; });
+    let k = 0, fast = false, timer;
+    const show = () => {
+      k = (k + 1) % N;
+      img.src = srcs[k];
+      img.style.transform = `rotate(${(Math.random() * 8 - 4).toFixed(1)}deg) translateY(${fast ? -2 : 0}px)`;
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const loop = () => { show(); timer = setTimeout(loop, fast ? 110 : 650); };
+    if (!still) timer = setTimeout(loop, 650);
+    flipEl.addEventListener('pointerenter', () => { fast = true; clearTimeout(timer); if (!still) loop(); });
+    flipEl.addEventListener('pointerleave', () => { fast = false; });
+    flipEl.addEventListener('click', () => { k = Math.floor(Math.random() * N) - 1; show(); });
+  }
 }
