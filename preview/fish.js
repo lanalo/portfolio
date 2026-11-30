@@ -1,49 +1,44 @@
-// Long ASCII fish that follows the pointer, leaves a fading trail,
-// and fades away when the pointer stops moving.
+// Snake-style ASCII fish. It never stops and never turns back on itself:
+// the nose leads, the body follows the exact path, and it steers in
+// right angles toward the cursor. Fades out when the pointer stops.
 // Add ?tweak to the URL to open a panel for tuning it.
 {
   const DEFAULTS = {
-    tail: 6,          // tail length (characters)
-    body: 5,          // body length (rows of scales)
+    tail: 13,         // tail stalk length (characters)
+    body: 1,          // body size (scales)
     size: 16,         // font size, px
-    opacity: 0.42,    // fish brightness
-    follow: 0.06,     // how fast it chases the cursor
-    distance: 24,     // gap between fish nose and cursor, px
-    trail: 8,         // number of fading copies
-    spacing: 4,       // frames between copies
-    trailFade: 0.5,   // brightness of the first copy
-    wiggle: 0.4,      // up/down bob
-    flick: 1,         // tail flick speed
-    fadeDelay: 220,   // ms after the mouse stops before fading
-    fadeOut: 0.045,   // fade-out speed
-    bubbles: 45,      // frames between bubbles (0 = off)
+    opacity: 0.63,    // brightness
+    speed: 14,        // cells per second
+    wiggle: 1.45,     // side-to-side swim wave
+    fadeDelay: 1880,  // ms after the mouse stops before fading
+    fadeOut: 0.19,    // fade-out speed
+    bubbles: 131,     // frames between bubbles (0 = off)
     color: '#f7f7f7'
   };
   const SCHEMA = [
     ['Shape'],
-    ['tail', 'Tail length', 1, 24, 1],
-    ['body', 'Body length', 1, 12, 1],
+    ['tail', 'Tail length', 0, 40, 1],
+    ['body', 'Body length', 0, 10, 1],
     ['size', 'Size', 8, 32, 1],
     ['opacity', 'Brightness', 0.05, 1, 0.01],
     ['color', 'Colour'],
     ['Motion'],
-    ['follow', 'Follow speed', 0.01, 0.25, 0.005],
-    ['distance', 'Cursor gap', 0, 200, 1],
-    ['wiggle', 'Wiggle', 0, 3, 0.05],
-    ['flick', 'Tail flick speed', 0, 4, 0.1],
-    ['Trail'],
-    ['trail', 'Copies', 0, 30, 1],
-    ['spacing', 'Spacing', 1, 20, 1],
-    ['trailFade', 'Trail brightness', 0, 1, 0.01],
+    ['speed', 'Speed', 2, 40, 1],
+    ['wiggle', 'Swim wave', 0, 4, 0.05],
     ['Fade & bubbles'],
-    ['fadeDelay', 'Fade delay (ms)', 0, 2000, 10],
+    ['fadeDelay', 'Fade delay (ms)', 0, 4000, 10],
     ['fadeOut', 'Fade-out speed', 0.005, 0.3, 0.005],
-    ['bubbles', 'Bubble gap (0=off)', 0, 200, 1]
+    ['bubbles', 'Bubble gap (0=off)', 0, 300, 1]
   ];
 
   const tweaking = /[?&#]tweak\b/.test(location.search + location.hash);
   let cfg = { ...DEFAULTS };
-  if (tweaking) { try { Object.assign(cfg, JSON.parse(localStorage.getItem('fishcfg') || '{}')); } catch (e) {} }
+  if (tweaking) {
+    try {
+      const saved = JSON.parse(localStorage.getItem('fishcfg') || '{}');
+      for (const k in DEFAULTS) if (k in saved) cfg[k] = saved[k];
+    } catch (e) {}
+  }
 
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const tank = document.createElement('div');
@@ -51,103 +46,132 @@
     tank.setAttribute('aria-hidden', 'true');
     document.body.prepend(tank);
 
-    // ---- Build the fish text from tail + body length ----
-    const swap = { '/': '\\', '\\': '/', '(': ')', ')': '(', '{': '}', '}': '{', '<': '>', '>': '<' };
-    const mirror = lines => {
-      const w = Math.max(...lines.map(l => l.length));
-      return lines.map(l => [...l.padEnd(w)].reverse().map(c => swap[c] || c).join(''));
+    // Directions: R, D, L, U
+    const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+    // Glyphs per part, indexed by direction R, D, L, U
+    const G = {
+      nose:  ['>', 'v', '<', '^'],
+      eye:   ['o', 'o', 'o', 'o'],
+      scale: ['(', 'n', ')', 'u'],
+      stalk: ['-', '|', '-', '|'],
+      fin1:  ['<', '^', '>', 'v'],
+      fin2:  ['>', 'v', '<', '^']
     };
-    function build(n, k) {
-      const bw = 2 + 2 * k + 5;
-      const scales = ') '.repeat(k);
-      const in2 = ('  ' + scales).padEnd(bw);
-      const in3 = ('  ' + scales).padEnd(bw - 2) + 'o  ';
-      const make = (top, mid, bot) => [
-        ' '.repeat(n + 4) + '_'.repeat(bw),
-        top + ' '.repeat(n + 2) + '/' + in2 + '\\',
-        ' ' + mid + '-'.repeat(n) + '{' + in3 + '>',
-        bot + ' '.repeat(n + 2) + '\\' + '_'.repeat(bw) + '/'
-      ];
-      const A = make('\\', '>', '/'), B = make('|', '=', '|');
-      return { 1: [A.join('\n'), B.join('\n')], '-1': [mirror(A).join('\n'), mirror(B).join('\n')], w: A[1].length };
-    }
-    let F = build(cfg.tail, cfg.body);
-    // Scale the fish down on narrow screens so it fits.
-    const size = () => Math.min(cfg.size, Math.max(8, innerWidth * 0.6 / (F.w * 0.6)));
-    const boxW = () => F.w * size() * 0.6;
-    const boxH = () => 4 * size() * 1.1;
+    const parts = () => {
+      const p = ['nose', 'eye'];
+      for (let i = 0; i < cfg.body * 2 + 1; i++) p.push('scale');
+      for (let i = 0; i < cfg.tail; i++) p.push('stalk');
+      p.push('fin1', 'fin2');
+      return p;
+    };
 
-    let ghosts = [];
-    const fish = document.createElement('pre');
-    fish.className = 'fish';
+    // Cell size, scaled down on narrow screens.
+    const size = () => Math.min(cfg.size, Math.max(9, innerWidth / 34));
+    let cw, ch, cols, rows;
+    function grid() {
+      cw = size() * 0.62; ch = size() * 0.95;
+      cols = Math.max(10, Math.floor(innerWidth / cw));
+      rows = Math.max(10, Math.floor(innerHeight / ch));
+    }
+
+    let segs = [], P = [];
     function layout() {
-      F = build(cfg.tail, cfg.body);
-      ghosts.forEach(g => g.remove());
-      ghosts = Array.from({ length: cfg.trail }, (_, i) => {
-        const g = document.createElement('pre');
-        g.className = 'fish';
-        g.style.opacity = String(cfg.trailFade * (1 - (i + 1) / (cfg.trail + 1)));
-        tank.insertBefore(g, fish);
-        return g;
+      grid();
+      P = parts();
+      segs.forEach(s => s.remove());
+      segs = P.map(() => {
+        const s = document.createElement('span');
+        s.className = 'seg';
+        tank.appendChild(s);
+        return s;
       });
       tank.style.setProperty('--fish-size', size() + 'px');
       tank.style.setProperty('--fish-color', cfg.color);
       tank.style.setProperty('--fish-alpha', cfg.opacity);
     }
-    tank.appendChild(fish);
     layout();
     addEventListener('resize', layout);
 
-    let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y;
-    let facing = 1, frame = 0, t = 0, flickAcc = 0, lastMove = -1e9, alpha = 0;
-    const hist = [];
+    // Path history, newest first. Each entry {c, r, d}.
+    let dir = 0;
+    let head = { c: Math.floor(cols / 3), r: Math.floor(rows / 2), d: dir };
+    const path = [head];
+    let tc = head.c, tr = head.r;
+    let lastMove = -1e9, alpha = 0, acc = 0, prev = performance.now(), t = 0;
 
     addEventListener('pointermove', e => {
       if (e.target.closest && e.target.closest('.tweak')) return;
-      tx = e.clientX; ty = e.clientY;
+      tc = Math.floor(e.clientX / cw);
+      tr = Math.floor(e.clientY / ch);
       lastMove = performance.now();
     }, { passive: true });
 
-    const place = (el, s) => {
-      el.textContent = F[s.facing][s.frame];
-      el.style.transform = `translate(${s.x - boxW() / 2}px, ${s.y - boxH() / 2}px)`;
-    };
+    // Pick the next direction like Snake: right angles only, never reverse.
+    function steer() {
+      const [vx, vy] = DIRS[dir];
+      const dx = tc - head.c, dy = tr - head.r;
+      const horizontal = vx !== 0;
+      // Still heading toward the target along this axis? Keep going.
+      if (horizontal && dx !== 0 && Math.sign(dx) === vx) return;
+      if (!horizontal && dy !== 0 && Math.sign(dy) === vy) return;
+      // Otherwise turn onto the other axis, toward the target if possible.
+      if (horizontal) {
+        if (dy !== 0) dir = dy > 0 ? 1 : 3;
+        else if (dx !== 0) dir = Math.random() < 0.5 ? 1 : 3; // overshot: loop back round
+      } else {
+        if (dx !== 0) dir = dx > 0 ? 0 : 2;
+        else if (dy !== 0) dir = Math.random() < 0.5 ? 0 : 2;
+      }
+      // On target (dx = dy = 0): keep swimming straight. It never stops.
+    }
+
+    function step() {
+      steer();
+      const [vx, vy] = DIRS[dir];
+      head = {
+        c: (head.c + vx + cols) % cols, // wrap round the screen edges
+        r: (head.r + vy + rows) % rows,
+        d: dir
+      };
+      path.unshift(head);
+      if (path.length > P.length) path.length = P.length;
+    }
 
     function bubble() {
       const b = document.createElement('span');
       b.className = 'bubble';
       b.textContent = ['o', '°', '.'][Math.floor(Math.random() * 3)];
-      b.style.left = (x + facing * (boxW() / 2 + 4)) + 'px';
-      b.style.top = (y - 10) + 'px';
+      b.style.left = (head.c * cw + DIRS[dir][0] * cw) + 'px';
+      b.style.top = (head.r * ch - 6) + 'px';
       tank.appendChild(b);
       setTimeout(() => b.remove(), 2600);
     }
 
+    function draw() {
+      segs.forEach((s, i) => {
+        if (i >= path.length) { s.textContent = ''; return; }
+        const p = path[i];
+        // Swim wave: sideways offset that grows toward the tail.
+        const amp = cfg.wiggle * 2.2 * (i / P.length);
+        const off = Math.sin(t * 0.12 - i * 0.55) * amp;
+        const [vx, vy] = DIRS[p.d];
+        s.textContent = G[P[i]][p.d];
+        s.style.transform = `translate(${p.c * cw - vy * off}px, ${p.r * ch + vx * off}px)`;
+      });
+    }
+
     function tick(now) {
+      const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
       t++;
       const moving = now - lastMove < cfg.fadeDelay;
       alpha += ((moving ? 1 : 0) - alpha) * (moving ? 0.12 : cfg.fadeOut);
       tank.style.opacity = alpha.toFixed(3);
 
       if (alpha > 0.01) {
-        const gx = tx - facing * (boxW() / 2 + cfg.distance), gy = ty;
-        const dx = gx - x, dy = gy - y;
-        x += dx * cfg.follow;
-        y += dy * cfg.follow + Math.sin(t / 14) * cfg.wiggle;
-        if (dx > 6) facing = 1; else if (dx < -6) facing = -1;
-        const speed = Math.hypot(dx, dy);
-        flickAcc += cfg.flick * (speed > 60 ? 0.2 : speed > 15 ? 0.1 : 0.05);
-        if (flickAcc >= 1) { frame ^= 1; flickAcc = 0; }
-
-        hist.unshift({ x, y, facing, frame });
-        const need = cfg.trail * cfg.spacing + 1;
-        if (hist.length > need) hist.length = need;
-        ghosts.forEach((g, i) => place(g, hist[Math.min((i + 1) * cfg.spacing, hist.length - 1)]));
-        place(fish, { x, y, facing, frame });
-
+        acc += dt * cfg.speed;
+        while (acc >= 1) { step(); acc -= 1; }
+        draw();
         if (moving && cfg.bubbles > 0 && t % cfg.bubbles === 0) bubble();
-      } else {
-        hist.length = 0;
       }
       requestAnimationFrame(tick);
     }
@@ -158,7 +182,7 @@
       const panel = document.createElement('aside');
       panel.className = 'tweak';
       panel.setAttribute('aria-label', 'Fish settings');
-      const rows = SCHEMA.map(([key, label, min, max, step]) => {
+      const controls = SCHEMA.map(([key, label, min, max, step]) => {
         if (!label) return `<h4>${key}</h4>`;
         if (key === 'color') return `<label><span>${label}</span><input type="color" data-k="color" value="${cfg.color}"><output></output></label>`;
         return `<label><span>${label}</span><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}" value="${cfg[key]}"><output>${cfg[key]}</output></label>`;
@@ -167,7 +191,7 @@
         <div class="tweak__head"><b>Fish</b><button type="button" data-act="min" aria-expanded="true">–</button></div>
         <div class="tweak__body">
           <p class="tweak__hint">Move the mouse over the page to see changes.</p>
-          ${rows}
+          ${controls}
           <div class="tweak__btns">
             <button type="button" data-act="copy">Copy settings</button>
             <button type="button" data-act="reset">Reset</button>
@@ -176,22 +200,22 @@
       document.body.appendChild(panel);
 
       const save = () => { try { localStorage.setItem('fishcfg', JSON.stringify(cfg)); } catch (e) {} };
-      const rebuildKeys = ['tail', 'body', 'trail', 'trailFade', 'size', 'color', 'opacity'];
+      const rebuildKeys = ['tail', 'body', 'size', 'color', 'opacity'];
       panel.addEventListener('input', e => {
         const el = e.target, k = el.dataset.k;
         if (!k) return;
         cfg[k] = k === 'color' ? el.value : Number(el.value);
-        if (el.nextElementSibling && k !== 'color') el.nextElementSibling.textContent = el.value;
+        if (k !== 'color') el.nextElementSibling.textContent = el.value;
         if (rebuildKeys.includes(k)) layout();
-        lastMove = performance.now(); // keep the fish visible while tuning
+        lastMove = performance.now();
         save();
       });
       panel.addEventListener('click', async e => {
         const act = e.target.dataset.act;
         if (act === 'min') {
-          const open = panel.classList.toggle('is-min');
-          e.target.textContent = open ? '+' : '–';
-          e.target.setAttribute('aria-expanded', String(!open));
+          const min = panel.classList.toggle('is-min');
+          e.target.textContent = min ? '+' : '–';
+          e.target.setAttribute('aria-expanded', String(!min));
         }
         if (act === 'reset') {
           cfg = { ...DEFAULTS }; save(); layout();
