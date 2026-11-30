@@ -16,37 +16,27 @@ Domains: growth design, monetization and pricing UX, usage-based billing, onboar
 
 ## Selected work
 
-### PandaDoc — Usage-based monetization
-Set the design strategy and patterns for usage-based pricing across usage, billing and pricing surfaces. Part of the usage credits launch.
+### PandaDoc — Head of Product Design, Growth (2023 → Now)
+- Monetization across the first year: led design for usage-based pricing and monthly-to-annual. A checkout test lifted new-business MRR by 12%; the program became the top churn initiative of FY25.
+- AI connectors and agent onboarding: mapped 60+ UX issues across AI connector journeys; new onboarding raised activation by 5 points, to 70.5%.
+- A prototype-first Growth team: from ticket queue to initiatives, added a design engineer, closed 122 of 130 UX debt tickets, promoted a designer to Staff.
 
-### PandaDoc — Agent and connector onboarding
-Directed the mapping of AI connector journeys and shaped the direction for the Agentic Hub and its onboarding. Found 60+ UX issues that became a dedicated improvement epic.
+### Unbabel — Product Design Manager (2022 → 2023), Senior Product Designer (2020 → 2022)
+- Grew from product designer to leading design across the company.
+- Led a design system rebuild from scratch.
+- Redesigned the most used and highest-grossing integration (Zendesk) and launched push to translate.
+- Redesigned glossary terms for translation editors; led design and product management of a new back-office tool.
 
-### PandaDoc — From ticket backlog to initiatives
-Moved the Growth design team from a ticket queue to initiative-led work: prototype-first handoff, a new design engineer role, and a UX debt programme across five epics (122 of 130 tickets closed). Promoted a designer to Staff.
+### Global IT Factory — Product Designer (2016 → 2019)
+- Curriculum management software for higher education.
+
+### eKapia — UI / UX Designer (2015 → 2016)
 
 Full case studies are available on request.
 
 ## How she leads
 
 Leads from inside the work. Rituals: critique, UX reviews, office hours, short project videos. Prototype-first handoff with a design engineer. Written expectations per designer and early, direct feedback. AI in the workflow, from weekly digests to reviews against written principles.
-
-## Experience
-
-### PandaDoc — Head of Product Design, Growth
-2023 → Now
-
-### Unbabel — Product Design Manager
-2022 → 2023
-
-### Unbabel — Senior Product Designer
-2020 → 2022
-
-### Global IT Factory — Product Designer
-2016 → 2019
-
-### eKapia — UI / UX Designer
-2015 → 2016
 
 ## Education
 

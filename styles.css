@@ -103,6 +103,7 @@ h3 { font-size: 15px; line-height: 1.4; }
 .co { --bg: #141414; --fg: #f7f7f7; --accent: #f7f7f7; --sub: rgba(247,247,247,.7);
   background: var(--bg); color: var(--fg); border-radius: 16px; padding: clamp(20px, 3vw, 36px);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 40px; position: relative; overflow: hidden; }
+.co__logo { display: block; height: clamp(28px, 3.4vw, 40px); width: auto; max-width: 100%; }
 .co__name { font-size: clamp(28px, 4.2vw, 48px); line-height: 1; letter-spacing: -0.04em; color: var(--accent); margin-bottom: 18px; }
 .co__role { font-size: 13px; color: var(--fg); display: flex; flex-direction: column; margin-top: 8px; }
 .co__role span { color: var(--sub); font-size: 12px; }
