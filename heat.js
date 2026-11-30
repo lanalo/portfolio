@@ -11,7 +11,7 @@
     boost: 4,         // extra radius when the mouse moves fast
     fullAt: 1200,     // mouse speed (px/s) that counts as "fast"
     spread: 0.35,     // how much heat spreads to neighbours
-    cooling: 0.93,    // how much heat is kept each frame (lower = cools faster)
+    cooling: 0.965,   // how much heat is kept each frame (lower = cools faster)
     rise: 0.15,       // heat drifting upward
     ramp: ' .:-=+*#%@',
     color: '#f7f7f7',
