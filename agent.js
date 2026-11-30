@@ -54,4 +54,15 @@
   if (location.hash === '#agents') start = 'agent';
   else { try { if (localStorage.getItem('view') === 'agent') start = 'agent'; } catch (e) {} }
   set(start);
+
+  // Mascot blinks every few seconds.
+  const eye = document.querySelector('.mascot__eye');
+  if (eye && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const blink = () => {
+      eye.textContent = '-';
+      setTimeout(() => { eye.textContent = '°'; }, 160);
+      setTimeout(blink, 2500 + Math.random() * 3500);
+    };
+    setTimeout(blink, 2000);
+  }
 }
