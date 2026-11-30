@@ -19,18 +19,41 @@
     }
   }
 
-  function set(next) {
+  // Full-screen agent view. It opens and closes with a circular wipe that
+  // starts from the switch.
+  let closeTimer;
+  function origin() {
+    const t = document.querySelector('.toggle');
+    if (!t) return;
+    const r = t.getBoundingClientRect();
+    agent.style.setProperty('--ox', (r.left + r.width / 2) + 'px');
+    agent.style.setProperty('--oy', (r.top + r.height / 2) + 'px');
+  }
+  function set(next, instant) {
     mode = next;
     const isAgent = mode === 'agent';
-    main.hidden = isAgent;
-    agent.hidden = !isAgent;
     btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
-    if (isAgent) load();
+    origin();
+    clearTimeout(closeTimer);
+    if (isAgent) {
+      load();
+      agent.hidden = false;
+      document.body.classList.add('agent-mode');
+      main.setAttribute('aria-hidden', 'true');
+      if (instant) agent.classList.add('is-open');
+      else requestAnimationFrame(() => requestAnimationFrame(() => agent.classList.add('is-open')));
+      agent.scrollTop = 0;
+    } else {
+      agent.classList.remove('is-open');
+      document.body.classList.remove('agent-mode');
+      main.removeAttribute('aria-hidden');
+      closeTimer = setTimeout(() => { agent.hidden = true; }, instant ? 0 : 700);
+    }
     try { localStorage.setItem('view', mode); } catch (e) {}
-    if (isAgent && location.hash !== '#agents') history.replaceState(null, '', '#agents');
-    if (!isAgent && location.hash === '#agents') history.replaceState(null, '', location.pathname);
-    window.scrollTo(0, 0);
+    if (isAgent && location.hash !== '#agents') history.replaceState(null, '', location.pathname + location.search + '#agents');
+    if (!isAgent && location.hash === '#agents') history.replaceState(null, '', location.pathname + location.search);
   }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'agent') set('human'); });
 
   // A click anywhere on the switch flips it, whichever side you hit.
   let mode = 'human';
@@ -53,7 +76,7 @@
   let start = 'human';
   if (location.hash === '#agents') start = 'agent';
   else { try { if (localStorage.getItem('view') === 'agent') start = 'agent'; } catch (e) {} }
-  set(start);
+  set(start, true);
 
   // Mascot blinks every few seconds.
   const eye = document.querySelector('.mascot__eye');
