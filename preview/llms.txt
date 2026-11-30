@@ -34,7 +34,11 @@ Full case studies are available on request.
 
 ## How she leads
 
-Her team works from prototypes, not specs, with a design engineer who ships with them. Each designer has a written picture of what good looks like for them, and gets feedback early.
+- Stays in the work: sets direction, gives specific design feedback, and builds when the team needs it.
+- Works from prototypes, not specs; a design engineer on the team helps ship.
+- Weekly rhythm: critique, UX reviews, office hours, short video walkthroughs of projects.
+- Each designer has written goals and a clear picture of what good looks like; feedback is early and direct.
+- AI is part of the workflow, from weekly digests to design reviews against written principles.
 
 ## Education
 
