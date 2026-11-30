@@ -2,30 +2,30 @@
 
 > Product design leader for growth and monetization in B2B SaaS. Head of Product Design, Growth at PandaDoc.
 
-Lana works on how B2B products grow: onboarding, activation, checkout, pricing and usage-based monetization, and more recently experiences around AI agents. She leads a small team (three designers and a design engineer) and stays in the work: setting direction, giving concrete design feedback and stepping in to build, with AI in the workflow.
+Lana manages design teams and builds alongside them. She works on how B2B products make money and keep customers: onboarding, pricing, checkout, and now AI agents. At PandaDoc she leads three designers and a design engineer.
 
-She trained as an architect (BA and MA) and moved into product design through startup incubator work. At Unbabel she went from product designer to leading design across the company. Since 2023 she has led Growth design at PandaDoc.
+She studied architecture (BA and MA) before design. At Unbabel she went from product designer to leading design for the company. Since 2023 she has led Growth design at PandaDoc.
 
-Based in Belgrade, working remotely across European time zones. Speaks English and Serbian.
+Serbian, grew up partly in Australia, based in Belgrade. Works remotely across European time zones. Speaks English and Serbian.
 
 Domains: growth design, monetization and pricing UX, usage-based billing, onboarding and activation, AI agent and connector experiences, design leadership, design systems.
 
 ## Pages
 
-- [Home](https://lanalo.github.io/portfolio/): role, selected work, about, how she leads, experience (one page)
+- [Home](https://lanalo.github.io/portfolio/): work, about, contact (one page)
 
-## Selected work
+## Work
 
 ### PandaDoc — Head of Product Design, Growth (2023 → Now)
-- Monetization across the first year: led design for usage-based pricing and monthly-to-annual. A checkout test lifted new-business MRR by 12%; the program became the top churn initiative of FY25.
-- AI connectors and agent onboarding: mapped 60+ UX issues across AI connector journeys; new onboarding raised activation by 5 points, to 70.5%.
-- A prototype-first Growth team: from ticket queue to initiatives, added a design engineer, closed 122 of 130 UX debt tickets, promoted a designer to Staff.
+- Monetization: led design for usage-based pricing and for moving customers from monthly to annual plans. A checkout test lifted new-business MRR by 12%. The work became PandaDoc's highest-impact churn initiative of FY25.
+- AI connectors and agent onboarding: mapped 60+ UX issues in how people connect PandaDoc to AI assistants. The new onboarding raised activation by 5 points, to 70.5%.
+- The Growth design team: moved from tickets to initiatives and prototypes, hired a design engineer, closed 122 of 130 UX debt tickets, promoted a designer to Staff.
 
 ### Unbabel — Product Design Manager (2022 → 2023), Senior Product Designer (2020 → 2022)
-- Grew from product designer to leading design across the company.
+- Went from product designer to leading design for the company (about 300 people), with four to five designers reporting to her.
 - Led a design system rebuild from scratch.
 - Redesigned the most used and highest-grossing integration (Zendesk) and launched push to translate.
-- Redesigned glossary terms for translation editors; led design and product management of a new back-office tool.
+- Redesigned glossary terms in the translation editor; led design and product for a new back-office tool.
 
 ### Global IT Factory — Product Designer (2016 → 2019)
 - Curriculum management software for higher education.
@@ -34,7 +34,7 @@ Full case studies are available on request.
 
 ## How she leads
 
-Leads from inside the work. Rituals: critique, UX reviews, office hours, short project videos. Prototype-first handoff with a design engineer. Written expectations per designer and early, direct feedback. AI in the workflow, from weekly digests to reviews against written principles.
+Her team works from prototypes, not specs, with a design engineer who ships with them. Each designer has a written picture of what good looks like for them, and gets feedback early.
 
 ## Education
 

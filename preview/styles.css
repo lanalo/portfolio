@@ -115,10 +115,9 @@ h3 { font-size: 15px; line-height: 1.4; }
 
 /* PandaDoc: green on near-black */
 .co--pandadoc { --bg: #242424; --accent: #47B972; --fg: #ffffff; --sub: rgba(255,255,255,.66); }
-.co--pandadoc::after { content: ""; position: absolute; right: -80px; top: -80px; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(circle, rgba(71,185,114,.35), transparent 70%); pointer-events: none; }
 /* Unbabel: deep navy, electric blue, orange spark */
 .co--unbabel { --bg: #040237; --accent: #ffffff; --fg: #ffffff; --sub: rgba(255,255,255,.7);
-  background: radial-gradient(120% 90% at 100% 0%, rgba(56,67,208,.55), transparent 60%), #040237; }
+  background: #040237; }
 .co--unbabel .co__name::after { content: "."; color: #FF7029; }
 .co--unbabel .co__work b { color: #8FA1FF; }
 /* Global IT Factory: purple */
