@@ -72,8 +72,10 @@
       return { 1: [A.join('\n'), B.join('\n')], '-1': [mirror(A).join('\n'), mirror(B).join('\n')], w: A[1].length };
     }
     let F = build(cfg.tail, cfg.body);
-    const boxW = () => F.w * cfg.size * 0.6;
-    const boxH = () => 4 * cfg.size * 1.1;
+    // Scale the fish down on narrow screens so it fits.
+    const size = () => Math.min(cfg.size, Math.max(8, innerWidth * 0.6 / (F.w * 0.6)));
+    const boxW = () => F.w * size() * 0.6;
+    const boxH = () => 4 * size() * 1.1;
 
     let ghosts = [];
     const fish = document.createElement('pre');
@@ -88,12 +90,13 @@
         tank.insertBefore(g, fish);
         return g;
       });
-      tank.style.setProperty('--fish-size', cfg.size + 'px');
+      tank.style.setProperty('--fish-size', size() + 'px');
       tank.style.setProperty('--fish-color', cfg.color);
       tank.style.setProperty('--fish-alpha', cfg.opacity);
     }
     tank.appendChild(fish);
     layout();
+    addEventListener('resize', layout);
 
     let x = innerWidth / 2, y = innerHeight / 2, tx = x, ty = y;
     let facing = 1, frame = 0, t = 0, flickAcc = 0, lastMove = -1e9, alpha = 0;
