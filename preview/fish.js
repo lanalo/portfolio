@@ -1,6 +1,6 @@
-// Snake-style ASCII fish. It never stops and never turns back on itself:
-// the nose leads, the body follows the exact path, and it steers in
-// right angles toward the cursor. Fades out when the pointer stops.
+// Snake-style ASCII fish. It never stops and never flips round: the nose
+// leads, the body follows the exact path, and it steers smoothly toward
+// the cursor at any angle. Fades out when the pointer stops.
 // Add ?tweak to the URL to open a panel for tuning it.
 {
   const DEFAULTS = {
@@ -8,7 +8,9 @@
     body: 1,          // body size (scales)
     size: 16,         // font size, px
     opacity: 0.63,    // brightness
-    speed: 14,        // cells per second
+    speed: 160,       // cruising speed, px per second
+    chase: 2.5,       // extra speed when the cursor is far away
+    turn: 7,          // how sharply it can turn (radians per second)
     wiggle: 1.45,     // side-to-side swim wave
     fadeDelay: 1880,  // ms after the mouse stops before fading
     fadeOut: 0.19,    // fade-out speed
@@ -23,7 +25,9 @@
     ['opacity', 'Brightness', 0.05, 1, 0.01],
     ['color', 'Colour'],
     ['Motion'],
-    ['speed', 'Speed', 2, 40, 1],
+    ['speed', 'Speed', 40, 600, 5],
+    ['chase', 'Catch-up boost', 0, 6, 0.1],
+    ['turn', 'Turning', 1, 20, 0.5],
     ['wiggle', 'Swim wave', 0, 4, 0.05],
     ['Fade & bubbles'],
     ['fadeDelay', 'Fade delay (ms)', 0, 4000, 10],
@@ -35,7 +39,7 @@
   let cfg = { ...DEFAULTS };
   if (tweaking) {
     try {
-      const saved = JSON.parse(localStorage.getItem('fishcfg') || '{}');
+      const saved = JSON.parse(localStorage.getItem('fishcfg2') || '{}');
       for (const k in DEFAULTS) if (k in saved) cfg[k] = saved[k];
     } catch (e) {}
   }
@@ -46,17 +50,8 @@
     tank.setAttribute('aria-hidden', 'true');
     document.body.prepend(tank);
 
-    // Directions: R, D, L, U
-    const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-    // Glyphs per part, indexed by direction R, D, L, U
-    const G = {
-      nose:  ['>', 'v', '<', '^'],
-      eye:   ['o', 'o', 'o', 'o'],
-      scale: ['(', 'n', ')', 'u'],
-      stalk: ['-', '|', '-', '|'],
-      fin1:  ['<', '^', '>', 'v'],
-      fin2:  ['>', 'v', '<', '^']
-    };
+    // Glyphs drawn facing right, then rotated to follow the path.
+    const G = { nose: '>', eye: 'o', scale: '(', stalk: '-', fin1: '<', fin2: '>' };
     const parts = () => {
       const p = ['nose', 'eye'];
       for (let i = 0; i < cfg.body * 2 + 1; i++) p.push('scale');
@@ -65,23 +60,19 @@
       return p;
     };
 
-    // Cell size, scaled down on narrow screens.
+    // Character size, scaled down on narrow screens.
     const size = () => Math.min(cfg.size, Math.max(9, innerWidth / 34));
-    let cw, ch, cols, rows;
-    function grid() {
-      cw = size() * 0.62; ch = size() * 0.95;
-      cols = Math.max(10, Math.floor(innerWidth / cw));
-      rows = Math.max(10, Math.floor(innerHeight / ch));
-    }
+    let gap = 10;
 
     let segs = [], P = [];
     function layout() {
-      grid();
+      gap = size() * 0.62;
       P = parts();
       segs.forEach(s => s.remove());
-      segs = P.map(() => {
+      segs = P.map(ch => {
         const s = document.createElement('span');
         s.className = 'seg';
+        s.textContent = G[ch];
         tank.appendChild(s);
         return s;
       });
@@ -92,84 +83,91 @@
     layout();
     addEventListener('resize', layout);
 
-    // Path history, newest first. Each entry {c, r, d}.
-    let dir = 0;
-    let head = { c: Math.floor(cols / 3), r: Math.floor(rows / 2), d: dir };
-    const path = [head];
-    let tc = head.c, tr = head.r;
-    let lastMove = -1e9, alpha = 0, acc = 0, prev = performance.now(), t = 0;
+    // Head position and heading. The trail is the path the nose has
+    // taken, newest point first; the body is laid out along it.
+    let x = innerWidth * 0.3, y = innerHeight * 0.5, a = 0;
+    let trail = [];
+    for (let i = 0; i < 200; i++) trail.push({ x: x - i * 2, y });
+    let tx = x + 200, ty = y;
+    let lastMove = -1e9, alpha = 0, prev = performance.now(), t = 0;
 
     addEventListener('pointermove', e => {
       if (e.target.closest && e.target.closest('.tweak')) return;
-      tc = Math.floor(e.clientX / cw);
-      tr = Math.floor(e.clientY / ch);
+      tx = e.clientX; ty = e.clientY;
       lastMove = performance.now();
     }, { passive: true });
 
-    // Pick the next direction like Snake: right angles only, never reverse.
-    function steer() {
-      const [vx, vy] = DIRS[dir];
-      const dx = tc - head.c, dy = tr - head.r;
-      const horizontal = vx !== 0;
-      // Still heading toward the target along this axis? Keep going.
-      if (horizontal && dx !== 0 && Math.sign(dx) === vx) return;
-      if (!horizontal && dy !== 0 && Math.sign(dy) === vy) return;
-      // Otherwise turn onto the other axis, toward the target if possible.
-      if (horizontal) {
-        if (dy !== 0) dir = dy > 0 ? 1 : 3;
-        else if (dx !== 0) dir = Math.random() < 0.5 ? 1 : 3; // overshot: loop back round
-      } else {
-        if (dx !== 0) dir = dx > 0 ? 0 : 2;
-        else if (dy !== 0) dir = Math.random() < 0.5 ? 0 : 2;
+    function move(dt) {
+      const dx = tx - x, dy = ty - y, dist = Math.hypot(dx, dy);
+      // Turn toward the cursor, limited by the turning rate. Never reverses on the spot.
+      let diff = Math.atan2(dy, dx) - a;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      const maxTurn = cfg.turn * dt;
+      a += Math.max(-maxTurn, Math.min(maxTurn, diff));
+      // Always swimming; faster when the cursor is far away.
+      const v = cfg.speed * (1 + cfg.chase * Math.min(dist, 500) / 500);
+      x += Math.cos(a) * v * dt;
+      y += Math.sin(a) * v * dt;
+      trail.unshift({ x, y });
+      // Keep just enough path for the body.
+      const need = P.length * gap + 40;
+      let len = 0;
+      for (let i = 1; i < trail.length; i++) {
+        len += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
+        if (len > need) { trail.length = i + 1; break; }
       }
-      // On target (dx = dy = 0): keep swimming straight. It never stops.
-    }
-
-    function step() {
-      steer();
-      const [vx, vy] = DIRS[dir];
-      head = {
-        c: (head.c + vx + cols) % cols, // wrap round the screen edges
-        r: (head.r + vy + rows) % rows,
-        d: dir
-      };
-      path.unshift(head);
-      if (path.length > P.length) path.length = P.length;
     }
 
     function bubble() {
       const b = document.createElement('span');
       b.className = 'bubble';
       b.textContent = ['o', '°', '.'][Math.floor(Math.random() * 3)];
-      b.style.left = (head.c * cw + DIRS[dir][0] * cw) + 'px';
-      b.style.top = (head.r * ch - 6) + 'px';
+      b.style.left = (x + Math.cos(a) * gap) + 'px';
+      b.style.top = (y + Math.sin(a) * gap - 6) + 'px';
       tank.appendChild(b);
       setTimeout(() => b.remove(), 2600);
     }
 
     function draw() {
-      segs.forEach((s, i) => {
-        if (i >= path.length) { s.textContent = ''; return; }
-        const p = path[i];
+      // Walk along the trail, dropping one character every `gap` px.
+      let i = 0, j = 0, walked = 0;
+      let px = trail[0].x, py = trail[0].y;
+      const half = size() / 2;
+      for (const s of segs) {
+        const want = i * gap;
+        while (j < trail.length - 1) {
+          const nx = trail[j + 1].x, ny = trail[j + 1].y;
+          const d = Math.hypot(nx - px, ny - py);
+          if (walked + d >= want) {
+            const f = d ? (want - walked) / d : 0;
+            px += (nx - px) * f; py += (ny - py) * f;
+            walked = want;
+            break;
+          }
+          walked += d; px = nx; py = ny; j++;
+        }
+        // Direction of the body at this point (toward the head).
+        const ref = trail[Math.max(0, j - 2)];
+        let ang = i === 0 ? a : Math.atan2(ref.y - py, ref.x - px);
+        if (!isFinite(ang)) ang = a;
         // Swim wave: sideways offset that grows toward the tail.
         const amp = cfg.wiggle * 2.2 * (i / P.length);
         const off = Math.sin(t * 0.12 - i * 0.55) * amp;
-        const [vx, vy] = DIRS[p.d];
-        s.textContent = G[P[i]][p.d];
-        s.style.transform = `translate(${p.c * cw - vy * off}px, ${p.r * ch + vx * off}px)`;
-      });
+        const ox = -Math.sin(ang) * off, oy = Math.cos(ang) * off;
+        s.style.transform = `translate(${px + ox - half * 0.62}px, ${py + oy - half}px) rotate(${ang}rad)`;
+        i++;
+      }
     }
 
     function tick(now) {
-      const dt = Math.min(0.1, (now - prev) / 1000); prev = now;
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       t++;
       const moving = now - lastMove < cfg.fadeDelay;
       alpha += ((moving ? 1 : 0) - alpha) * (moving ? 0.12 : cfg.fadeOut);
       tank.style.opacity = alpha.toFixed(3);
 
       if (alpha > 0.01) {
-        acc += dt * cfg.speed;
-        while (acc >= 1) { step(); acc -= 1; }
+        move(dt);
         draw();
         if (moving && cfg.bubbles > 0 && t % cfg.bubbles === 0) bubble();
       }
@@ -199,7 +197,7 @@
         </div>`;
       document.body.appendChild(panel);
 
-      const save = () => { try { localStorage.setItem('fishcfg', JSON.stringify(cfg)); } catch (e) {} };
+      const save = () => { try { localStorage.setItem('fishcfg2', JSON.stringify(cfg)); } catch (e) {} };
       const rebuildKeys = ['tail', 'body', 'size', 'color', 'opacity'];
       panel.addEventListener('input', e => {
         const el = e.target, k = el.dataset.k;
