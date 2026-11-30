@@ -19,7 +19,8 @@
     }
   }
 
-  function set(mode) {
+  function set(next) {
+    mode = next;
     const isAgent = mode === 'agent';
     main.hidden = isAgent;
     agent.hidden = !isAgent;
@@ -31,7 +32,13 @@
     window.scrollTo(0, 0);
   }
 
-  btns.forEach(b => b.addEventListener('click', () => set(b.dataset.mode)));
+  // A click anywhere on the switch flips it, whichever side you hit.
+  let mode = 'human';
+  const flip = () => set(mode === 'agent' ? 'human' : 'agent');
+  document.querySelectorAll('.toggle').forEach(t => {
+    t.style.cursor = 'pointer';
+    t.addEventListener('click', flip);
+  });
 
   copy.addEventListener('click', async () => {
     try {
