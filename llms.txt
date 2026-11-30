@@ -12,8 +12,7 @@ Domains: growth design, monetization and pricing UX, usage-based billing, onboar
 
 ## Pages
 
-- [Home](https://lanalo.github.io/portfolio/): role, selected work
-- [About](https://lanalo.github.io/portfolio/about.html): principles, how she leads, experience
+- [Home](https://lanalo.github.io/portfolio/): role, selected work, about, principles, how she leads, experience (one page)
 
 ## Selected work
 
