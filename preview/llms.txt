@@ -12,7 +12,7 @@ Domains: growth design, monetization and pricing UX, usage-based billing, onboar
 
 ## Pages
 
-- [Home](https://lanalo.github.io/portfolio/): role, selected work, about, principles, how she leads, experience (one page)
+- [Home](https://lanalo.github.io/portfolio/): role, selected work, about, how she leads, experience (one page)
 
 ## Selected work
 
@@ -26,13 +26,6 @@ Directed the mapping of AI connector journeys and shaped the direction for the A
 Moved the Growth design team from a ticket queue to initiative-led work: prototype-first handoff, a new design engineer role, and a UX debt programme across five epics (122 of 130 tickets closed). Promoted a designer to Staff.
 
 Full case studies are available on request.
-
-## Principles
-
-- **Ship into the structure you have.** Fix the structure separately.
-- **One surface, one goal.** If a screen has two goals, it needs two surfaces.
-- **Monetization is part of the journey.** Pricing and upgrades belong in the normal flow.
-- **Order from beginner to advanced.** Show new users what they need first.
 
 ## How she leads
 
