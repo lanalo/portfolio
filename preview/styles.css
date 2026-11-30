@@ -106,7 +106,9 @@ h3 { font-size: 15px; line-height: 1.4; }
 .co { --bg: #141414; --fg: #f7f7f7; --accent: #f7f7f7; --sub: rgba(247,247,247,.7);
   background: var(--bg); color: var(--fg); border-radius: 16px; padding: clamp(20px, 3vw, 36px);
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px 40px; position: relative; overflow: hidden; }
-.co__logo { display: block; height: clamp(28px, 3.4vw, 40px); width: auto; max-width: 100%; }
+.co__name { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.co__mark { width: 56px; height: 56px; border-radius: 12px; display: block; }
+.co--gif .co__mark { border-radius: 50%; }
 .co__name { font-size: clamp(28px, 4.2vw, 48px); line-height: 1; letter-spacing: -0.04em; color: var(--accent); margin-bottom: 18px; }
 .co__role { font-size: 13px; color: var(--fg); display: flex; flex-direction: column; margin-top: 8px; }
 .co__role span { color: var(--sub); font-size: 12px; }
@@ -117,14 +119,15 @@ h3 { font-size: 15px; line-height: 1.4; }
 .co__work--shots img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; margin-bottom: 10px; background: rgba(255,255,255,.06); }
 
 /* PandaDoc: green on near-black */
-.co--pandadoc { --bg: #242424; --accent: #47B972; --fg: #ffffff; --sub: rgba(255,255,255,.66); }
+.co--pandadoc { --bg: #248567; --accent: #ffffff; --fg: #ffffff; --sub: rgba(255,255,255,.8); }
 /* Unbabel: deep navy, electric blue, orange spark */
 .co--unbabel { --bg: #040237; --accent: #ffffff; --fg: #ffffff; --sub: rgba(255,255,255,.7);
   background: #040237; }
-.co--unbabel .co__name::after { content: "."; color: #FF7029; }
+.co--unbabel .co__name span::after { content: "."; color: #FF7029; }
 .co--unbabel .co__work b { color: #8FA1FF; }
 /* Global IT Factory: purple */
-.co--gif { --bg: #5A4187; --accent: #ffffff; --fg: #ffffff; --sub: rgba(255,255,255,.75); }
+.co--gif { --bg: #E22055; --accent: #ffffff; --fg: #ffffff; --sub: rgba(255,255,255,.82); }
+.co--gif .co__mark, .co--pandadoc .co__mark { box-shadow: 0 0 0 2px rgba(255,255,255,.9); }
 /* eKapia: neutral */
 .co--ekapia { --bg: #141414; --accent: #f7f7f7; }
 
