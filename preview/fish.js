@@ -1,19 +1,20 @@
-// Snake-style ASCII fish. It never stops and never flips round: the nose
-// leads, the body follows the exact path, and it steers smoothly toward
-// the cursor at any angle. Fades out when the pointer stops.
+// Snake-style ASCII fish. The nose leads and the body follows the exact
+// path, steering smoothly toward the cursor at any angle. It grows when the
+// mouse moves fast and dissolves into the background as the mouse slows.
 // Add ?tweak to the URL to open a panel for tuning it.
 {
   const DEFAULTS = {
     tail: 13,         // tail stalk length (characters)
     body: 1,          // body size (scales)
-    size: 16,         // font size, px
+    size: 16,         // font size at rest, px
     opacity: 0.63,    // brightness
     speed: 160,       // cruising speed, px per second
     chase: 2.5,       // extra speed when the cursor is far away
     turn: 7,          // how sharply it can turn (radians per second)
     wiggle: 1.45,     // side-to-side swim wave
-    fadeDelay: 1880,  // ms after the mouse stops before fading
-    fadeOut: 0.19,    // fade-out speed
+    grow: 1.2,        // extra size at full mouse speed (1.2 = 2.2x)
+    fullAt: 900,      // mouse speed (px/s) for full size and full visibility
+    dissolve: 0.08,   // how quickly it dissolves / reappears
     bubbles: 131,     // frames between bubbles (0 = off)
     color: '#f7f7f7'
   };
@@ -21,7 +22,7 @@
     ['Shape'],
     ['tail', 'Tail length', 0, 40, 1],
     ['body', 'Body length', 0, 10, 1],
-    ['size', 'Size', 8, 32, 1],
+    ['size', 'Size at rest', 8, 32, 1],
     ['opacity', 'Brightness', 0.05, 1, 0.01],
     ['color', 'Colour'],
     ['Motion'],
@@ -29,9 +30,11 @@
     ['chase', 'Catch-up boost', 0, 6, 0.1],
     ['turn', 'Turning', 1, 20, 0.5],
     ['wiggle', 'Swim wave', 0, 4, 0.05],
-    ['Fade & bubbles'],
-    ['fadeDelay', 'Fade delay (ms)', 0, 4000, 10],
-    ['fadeOut', 'Fade-out speed', 0.005, 0.3, 0.005],
+    ['Mouse speed'],
+    ['grow', 'Growth when fast', 0, 4, 0.05],
+    ['fullAt', 'Full at (px/s)', 100, 3000, 50],
+    ['dissolve', 'Dissolve speed', 0.01, 0.4, 0.005],
+    ['Bubbles'],
     ['bubbles', 'Bubble gap (0=off)', 0, 300, 1]
   ];
 
@@ -39,7 +42,7 @@
   let cfg = { ...DEFAULTS };
   if (tweaking) {
     try {
-      const saved = JSON.parse(localStorage.getItem('fishcfg2') || '{}');
+      const saved = JSON.parse(localStorage.getItem('fishcfg3') || '{}');
       for (const k in DEFAULTS) if (k in saved) cfg[k] = saved[k];
     } catch (e) {}
   }
@@ -60,11 +63,11 @@
       return p;
     };
 
-    // Character size, scaled down on narrow screens.
+    // Character size at rest, scaled down on narrow screens.
     const size = () => Math.min(cfg.size, Math.max(9, innerWidth / 34));
     let gap = 10;
 
-    let segs = [], P = [];
+    let segs = [], P = [], th = [];
     function layout() {
       gap = size() * 0.62;
       P = parts();
@@ -72,10 +75,11 @@
       segs = P.map(ch => {
         const s = document.createElement('span');
         s.className = 'seg';
-        s.textContent = G[ch];
         tank.appendChild(s);
         return s;
       });
+      // Each character dissolves at its own moment; the tail goes first.
+      th = P.map((_, i) => 0.1 + 0.55 * (i / P.length) + Math.random() * 0.3);
       tank.style.setProperty('--fish-size', size() + 'px');
       tank.style.setProperty('--fish-color', cfg.color);
       tank.style.setProperty('--fish-alpha', cfg.opacity);
@@ -89,28 +93,38 @@
     let trail = [];
     for (let i = 0; i < 200; i++) trail.push({ x: x - i * 2, y });
     let tx = x + 200, ty = y;
-    let lastMove = -1e9, alpha = 0, prev = performance.now(), t = 0;
+    let px0 = null, py0 = null, pt0 = 0;
+    let mouseV = 0;           // smoothed mouse speed, px/s
+    let vis = 0, scale = 1;   // 0..1 visibility, current size multiplier
+    let prev = performance.now(), t = 0;
 
     addEventListener('pointermove', e => {
       if (e.target.closest && e.target.closest('.tweak')) return;
+      const now = performance.now();
+      if (px0 !== null) {
+        const dt = Math.max(8, now - pt0) / 1000;
+        const inst = Math.hypot(e.clientX - px0, e.clientY - py0) / dt;
+        mouseV = Math.max(mouseV, mouseV * 0.6 + inst * 0.4);
+      }
+      px0 = e.clientX; py0 = e.clientY; pt0 = now;
       tx = e.clientX; ty = e.clientY;
-      lastMove = performance.now();
     }, { passive: true });
 
     function move(dt) {
       const dx = tx - x, dy = ty - y, dist = Math.hypot(dx, dy);
-      // Turn toward the cursor, limited by the turning rate. Never reverses on the spot.
-      let diff = Math.atan2(dy, dx) - a;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      const maxTurn = cfg.turn * dt;
-      a += Math.max(-maxTurn, Math.min(maxTurn, diff));
-      // Always swimming; faster when the cursor is far away.
-      const v = cfg.speed * (1 + cfg.chase * Math.min(dist, 500) / 500);
+      // Steer toward the cursor; once close, glide straight through
+      // instead of circling round it.
+      if (dist > 70 * scale) {
+        let diff = Math.atan2(dy, dx) - a;
+        diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        const maxTurn = cfg.turn * dt;
+        a += Math.max(-maxTurn, Math.min(maxTurn, diff));
+      }
+      const v = cfg.speed * (1 + cfg.chase * Math.min(dist, 500) / 500) * (0.4 + 0.6 * vis);
       x += Math.cos(a) * v * dt;
       y += Math.sin(a) * v * dt;
       trail.unshift({ x, y });
-      // Keep just enough path for the body.
-      const need = P.length * gap + 40;
+      const need = P.length * gap * (1 + cfg.grow) + 40;
       let len = 0;
       for (let i = 1; i < trail.length; i++) {
         len += Math.hypot(trail[i].x - trail[i - 1].x, trail[i].y - trail[i - 1].y);
@@ -122,19 +136,20 @@
       const b = document.createElement('span');
       b.className = 'bubble';
       b.textContent = ['o', '°', '.'][Math.floor(Math.random() * 3)];
-      b.style.left = (x + Math.cos(a) * gap) + 'px';
-      b.style.top = (y + Math.sin(a) * gap - 6) + 'px';
+      b.style.left = (x + Math.cos(a) * gap * scale) + 'px';
+      b.style.top = (y + Math.sin(a) * gap * scale - 6) + 'px';
       tank.appendChild(b);
       setTimeout(() => b.remove(), 2600);
     }
 
+    const DUST = ['.', '·', ':', "'"];
     function draw() {
-      // Walk along the trail, dropping one character every `gap` px.
+      const g = gap * scale;
       let i = 0, j = 0, walked = 0;
       let px = trail[0].x, py = trail[0].y;
       const half = size() / 2;
       for (const s of segs) {
-        const want = i * gap;
+        const want = i * g;
         while (j < trail.length - 1) {
           const nx = trail[j + 1].x, ny = trail[j + 1].y;
           const d = Math.hypot(nx - px, ny - py);
@@ -146,15 +161,27 @@
           }
           walked += d; px = nx; py = ny; j++;
         }
-        // Direction of the body at this point (toward the head).
         const ref = trail[Math.max(0, j - 2)];
         let ang = i === 0 ? a : Math.atan2(ref.y - py, ref.x - px);
         if (!isFinite(ang)) ang = a;
-        // Swim wave: sideways offset that grows toward the tail.
-        const amp = cfg.wiggle * 2.2 * (i / P.length);
+        const amp = cfg.wiggle * 2.2 * scale * (i / P.length);
         const off = Math.sin(t * 0.12 - i * 0.55) * amp;
-        const ox = -Math.sin(ang) * off, oy = Math.cos(ang) * off;
-        s.style.transform = `translate(${px + ox - half * 0.62}px, ${py + oy - half}px) rotate(${ang}rad)`;
+        let ox = -Math.sin(ang) * off, oy = Math.cos(ang) * off;
+
+        // Dissolve: solid above its threshold, dust just below, gone after.
+        const k = (vis - th[i]) / 0.18;
+        let op, ch = G[P[i]];
+        if (k >= 1) op = 1;
+        else if (k > 0) { op = k; }
+        else if (k > -1) {
+          op = (1 + k) * 0.6;
+          ch = DUST[(i + (t >> 3)) % DUST.length];
+          const drift = (1 - (1 + k)) * 6; // dust drifts upward as it fades
+          oy -= drift; ox += Math.sin(i * 1.7) * drift * 0.5;
+        } else op = 0;
+        if (s.textContent !== ch) s.textContent = ch;
+        s.style.opacity = op.toFixed(3);
+        s.style.transform = `translate(${px + ox - half * 0.62}px, ${py + oy - half}px) rotate(${ang}rad) scale(${scale.toFixed(3)})`;
         i++;
       }
     }
@@ -162,14 +189,16 @@
     function tick(now) {
       const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
       t++;
-      const moving = now - lastMove < cfg.fadeDelay;
-      alpha += ((moving ? 1 : 0) - alpha) * (moving ? 0.12 : cfg.fadeOut);
-      tank.style.opacity = alpha.toFixed(3);
+      mouseV *= Math.pow(0.02, dt);                  // mouse speed decays when it slows
+      const m = Math.min(1, mouseV / cfg.fullAt);    // 0 = still, 1 = fast
+      vis += (Math.min(1, m * 1.6) - vis) * cfg.dissolve;
+      scale += ((1 + cfg.grow * m) - scale) * 0.12;
+      tank.style.opacity = vis > 0.005 ? '1' : '0';
 
-      if (alpha > 0.01) {
+      if (vis > 0.005) {
         move(dt);
         draw();
-        if (moving && cfg.bubbles > 0 && t % cfg.bubbles === 0) bubble();
+        if (m > 0.2 && cfg.bubbles > 0 && t % cfg.bubbles === 0) bubble();
       }
       requestAnimationFrame(tick);
     }
@@ -197,15 +226,16 @@
         </div>`;
       document.body.appendChild(panel);
 
-      const save = () => { try { localStorage.setItem('fishcfg2', JSON.stringify(cfg)); } catch (e) {} };
+      const save = () => { try { localStorage.setItem('fishcfg3', JSON.stringify(cfg)); } catch (e) {} };
       const rebuildKeys = ['tail', 'body', 'size', 'color', 'opacity'];
+      const nudge = () => { mouseV = cfg.fullAt; };
       panel.addEventListener('input', e => {
         const el = e.target, k = el.dataset.k;
         if (!k) return;
         cfg[k] = k === 'color' ? el.value : Number(el.value);
         if (k !== 'color') el.nextElementSibling.textContent = el.value;
         if (rebuildKeys.includes(k)) layout();
-        lastMove = performance.now();
+        nudge();
         save();
       });
       panel.addEventListener('click', async e => {
