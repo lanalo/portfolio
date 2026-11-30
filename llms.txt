@@ -1,0 +1,64 @@
+# Lana Loncar
+
+> Product design leader. Leads product design for the Growth track at PandaDoc.
+
+Lana has spent a decade in product design, from hands-on craft to leading a team. She trained as an architect (Master of Architecture), and still thinks in structure first. Serbian, raised in Australia.
+
+She leads designers on the surfaces that move the business: [activation, conversion, monetisation — edit to match]. Her team works in a steady rhythm of experiments, with a clear bar for quality.
+
+Domains of expertise: growth design, B2B SaaS, design leadership, design systems, complex tools and integrations.
+
+## Pages
+
+- [Home](https://lanalo.github.io/portfolio/): role, selected work
+- [About](https://lanalo.github.io/portfolio/about.html): career, point of view, how she leads, experience
+
+## Point of view
+
+- **Outcomes over aesthetics.** Work that looks good but changes nothing is half done. She judges the team's work by what it moves.
+- **Process over heroics.** Good teams don't run on late nights and lone heroes. A clear way of working makes good work repeatable.
+- **Teams that scale.** She hires, coaches, and sets the bar so the team keeps getting better, without her in every review.
+- **Pace work to the problem, not the timeline.** Some problems need a quick test. Some need time to think.
+
+## Selected work
+
+### PandaDoc — Growth
+Leads product design for the Growth track. Team of [X]. Result: [+X% on metric].
+
+### PandaDoc — Building the Growth design team
+How the team works: quality bar, test rhythm, growing designers. [X] designers, [Y] experiments per quarter.
+
+### Unbabel — Design system
+Led a rebuild of the design system from scratch: training the team, planning, delivery and release.
+
+### Unbabel — Zendesk integration
+Redesigned the most used and highest-grossing integration, and shipped a new push-to-translate feature.
+
+Full case studies are available on request.
+
+## Experience
+
+### PandaDoc — [Title], Growth
+[20XX] → Now
+
+### Unbabel — Product Design Manager
+2022 → [20XX]
+
+### Unbabel — Senior Product Designer
+2020 → 2022
+
+### Global IT Factory — Product Designer
+2016 → 2019
+
+### eKapia — UI / UX Designer
+2015 → 2016
+
+## Education
+
+- Master of Architecture
+
+## Connect
+
+- Email: [lanadesign@proton.me](mailto:lanadesign@proton.me)
+- LinkedIn: [in/lana-loncar](https://www.linkedin.com/in/lana-loncar/)
+- Are.na: [lana-loncar](https://www.are.na/lana-loncar)
