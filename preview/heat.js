@@ -68,7 +68,14 @@
     ['rng', 'hoverAmt', '↳ amount', [0.05, 1, 0.05], { show: c => c.hoverHeat }]
   ];
 
-  const tweaking = /[?&#]tweak\b/.test(location.search + location.hash);
+  // ?tweak turns the panel on and keeps it on across pages; ?notweak turns it off.
+  const q = location.search + location.hash;
+  try {
+    if (/[?&#]notweak\b/.test(q)) localStorage.removeItem('tweakmode');
+    else if (/[?&#]tweak\b/.test(q)) localStorage.setItem('tweakmode', '1');
+  } catch (e) {}
+  let tweaking = /[?&#]tweak\b/.test(q);
+  try { tweaking = tweaking || localStorage.getItem('tweakmode') === '1'; } catch (e) {}
   let cfg = { ...DEFAULTS };
   if (tweaking) {
     try {
@@ -313,7 +320,7 @@
         }).join('');
       }
       panel.innerHTML = `
-        <div class="tweak__head"><b>Heatmap</b><button type="button" data-act="min" aria-expanded="true">–</button></div>
+        <div class="tweak__head"><b>Heatmap</b><span><button type="button" data-act="min" aria-expanded="true" title="Minimise">–</button><button type="button" data-act="close" title="Turn off tweak mode">×</button></span></div>
         <div class="tweak__body">
           <p class="tweak__hint">Move the mouse over the page to add heat.</p>
           <div class="tweak__controls"></div>
@@ -349,6 +356,10 @@
           const min = panel.classList.toggle('is-min');
           e.target.textContent = min ? '+' : '–';
           e.target.setAttribute('aria-expanded', String(!min));
+        }
+        if (act === 'close') {
+          try { localStorage.removeItem('tweakmode'); } catch (err) {}
+          panel.remove();
         }
         if (act === 'reset') { cfg = { ...DEFAULTS }; save(); layout(); render(); }
         if (act === 'copy') {
