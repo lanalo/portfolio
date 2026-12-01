@@ -276,3 +276,26 @@ h2 {
   .bn--6 { grid-column: 1 / 4; }
   .bn--7 { grid-column: 4 / 7; grid-row: auto; margin-top: 60px !important; }
 }
+
+/* ---- Fixed bottom corners: links left, location right ---- */
+body { padding-bottom: 48px; }
+.corner { position: fixed; bottom: 8px; z-index: 40; display: flex; gap: 4px; }
+.corner--left { left: 8px; }
+.corner--right { right: 8px; }
+.corner__links { display: flex; gap: 4px; }
+.corner__links a, .corner .loc {
+  display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .9); color: #000;
+  padding: 2px 7px; font-size: var(--fs); line-height: 1.5; text-decoration: none; margin: 0;
+}
+.corner__links a:hover { background: #000; color: #fff; }
+.corner .loc { cursor: default; flex-wrap: nowrap; white-space: nowrap; }
+.corner .loc .loc__coords { color: var(--muted); }
+.corner .loc:hover .loc__coords, .corner .loc:focus-visible .loc__coords { background: #000; color: #fff; }
+.loc__mini { width: 18px; height: 18px; flex: none; }
+.corner .loc__pop { top: auto; bottom: calc(100% + 8px); left: auto; right: 0; }
+/* tweak panel sits above the bottom corners */
+.tweak { bottom: 44px !important; }
+@media (max-width: 560px) {
+  .corner .loc span:nth-of-type(2) { display: none; } /* hide coordinates on small phones */
+  .corner__links a, .corner .loc { font-size: var(--fs-s); }
+}

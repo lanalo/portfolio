@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Unbounded:wght@900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=1796087366">
-  <link rel="stylesheet" href="studio.css?v=1796087366">
+  <link rel="stylesheet" href="styles.css?v=1796087598">
+  <link rel="stylesheet" href="studio.css?v=1796087598">
 </head>
 <body id="top">
   <header class="nav">
@@ -26,7 +26,6 @@
           <a href="#work">Work</a>
           <a href="#playground">Playground</a>
           <a href="#about">About</a>
-          <a href="#contact">Contact</a>
         </nav>
         <div class="toggle" role="group" aria-label="View for">
           <button type="button" data-mode="human" aria-pressed="true">Human</button>
@@ -43,9 +42,6 @@
         <div class="hero__id">
           <h1>Lana Loncar</h1>
           <p class="hero__role">Product Design Lead</p>
-          <p class="loc" tabindex="0"><svg class="loc__pin" viewBox="0 0 12 16" aria-hidden="true"><path d="M6 0C2.7 0 0 2.6 0 5.9 0 10.3 6 16 6 16s6-5.7 6-10.1C12 2.6 9.3 0 6 0Zm0 8.2a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z" fill="currentColor"/></svg><span>Based in Belgrade</span><span class="loc__coords" data-text="44.81° N, 20.46° E">44.81° N, 20.46° E</span>
-            <span class="loc__pop" role="tooltip"><canvas class="loc__globe" width="160" height="160" aria-hidden="true"></canvas><span class="loc__time">Belgrade, Serbia</span></span>
-          </p>
         </div>
       </div>
       <p class="hero__sub">A decade in product design. Outcomes over aesthetics, process over heroics, teams that scale. I pace work to the problem, not the timeline.</p>
@@ -158,13 +154,19 @@
       </div>
     </section>
 
-    <section id="contact" class="cta wrap">
-      <div class="btns" style="margin-top:0">
-        <a class="btn" href="https://www.linkedin.com/in/lana-loncar/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a class="btn" href="https://www.are.na/lana-loncar" target="_blank" rel="noopener">Are.na ↗</a>
-      </div>
-    </section>
   </main>
+
+  <div class="corner corner--left">
+    <nav class="corner__links" aria-label="Elsewhere">
+      <a href="https://www.linkedin.com/in/lana-loncar/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a href="https://www.are.na/lana-loncar" target="_blank" rel="noopener">Are.na ↗</a>
+    </nav>
+  </div>
+  <div class="corner corner--right">
+    <p class="loc" tabindex="0"><canvas class="loc__mini" width="18" height="18" aria-hidden="true"></canvas><span>Based in Belgrade</span><span class="loc__coords" data-text="44.81° N, 20.46° E">44.81° N, 20.46° E</span>
+      <span class="loc__pop" role="tooltip"><canvas class="loc__globe" width="160" height="160" aria-hidden="true"></canvas><span class="loc__time">Belgrade, Serbia</span></span>
+    </p>
+  </div>
 
   <section id="agent" class="agent" hidden aria-label="Profile for agents">
     <div class="agent__inner">
@@ -184,8 +186,8 @@
     <nav><a href="#work">Work</a><a href="#about">About</a><a href="llms.txt">llms.txt</a></nav>
   </footer>
   <script>document.querySelectorAll('.y').forEach(e => e.textContent = new Date().getFullYear());</script>
-  <script src="agent.js?v=1796087366"></script>
-  <script src="globe-bg.js?v=1796087466"></script>
-  <script src="glow.js?v=1796087366"></script>
+  <script src="agent.js?v=1796087598"></script>
+  <script src="globe-bg.js?v=1796087598"></script>
+  <script src="glow.js?v=1796087598"></script>
 </body>
 </html>

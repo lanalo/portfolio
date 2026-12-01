@@ -183,4 +183,42 @@
     loc.addEventListener('focus', open);
     loc.addEventListener('blur', close);
   }
+
+  // Tiny always-on globe next to "Based in Belgrade" (bottom-right corner).
+  const mini = document.querySelector('.loc__mini');
+  if (mini) {
+    const m = mini.getContext('2d');
+    const dpr = Math.min(2, devicePixelRatio || 1), S = 18, r = 8, c = 9, rad = Math.PI / 180;
+    mini.width = S * dpr; mini.height = S * dpr; m.scale(dpr, dpr);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LAT = 44.81, LON = 20.46;
+    const pr = (lat, lon, lon0) => {
+      const f = lat * rad, l = (lon - lon0) * rad, f0 = 25 * rad;
+      const cosc = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
+      if (cosc < 0) return null;
+      return [c + r * Math.cos(f) * Math.sin(l), c - r * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l))];
+    };
+    let last = 0;
+    const draw = now => {
+      if (now - last > 50 || still) {
+        last = now;
+        const t = now / 1000, lon0 = still ? LON : LON + ((t * 30) % 360) - 180;
+        m.clearRect(0, 0, S, S);
+        m.strokeStyle = 'rgba(0,0,0,.55)'; m.lineWidth = 1;
+        m.beginPath(); m.arc(c, c, r, 0, Math.PI * 2); m.stroke();
+        m.fillStyle = 'rgba(0,0,0,.45)';
+        for (let lat = -60; lat <= 60; lat += 30) for (let lon = -180; lon < 180; lon += 20) {
+          const q = pr(lat, lon, lon0); if (q) m.fillRect(q[0] - .4, q[1] - .4, .8, .8);
+        }
+        const b = pr(LAT, LON, lon0);
+        if (b) {
+          const pulse = still ? 0 : (t % 1.2) / 1.2;
+          m.fillStyle = `rgba(118,84,196,${1 - pulse * .6})`;
+          m.beginPath(); m.arc(b[0], b[1], 1.6 + pulse * 1.6, 0, Math.PI * 2); m.fill();
+        }
+      }
+      if (!still) requestAnimationFrame(draw);
+    };
+    requestAnimationFrame(draw);
+  }
 }
