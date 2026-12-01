@@ -2,8 +2,8 @@
 // the pointer enlarge and darken, then ease back. No rotation. Scrolls with
 // the page. Now and then a gust ripples across part of the grid, like wind.
 // Still under reduced motion.
-// The grid sits above the page and reacts to it: crosses that fall on images,
-// videos and card visuals turn tomato, so the grid stays visible over them.
+// The grid only shows on images: hover an image, video or card visual and a
+// tomato cross grid fades in over it, reacting to the mouse and the gusts.
 {
   const DEFAULTS = { spacing: 17, size: 0.7, grow: 1.4, reach: 80, rest: 0.16, active: 0.66, follow: 0.1, linger: 0.67, gusts: 0.2, gustStrength: 0.7, sway: 3 };
   const cfg = { ...DEFAULTS };
@@ -19,6 +19,7 @@
   const MEDIA = '.wc__vis, .hero__portrait, .flip, .about img, video';
   let rects = [];
   const readRects = () => { rects = [...document.querySelectorAll(MEDIA)].map(e => e.getBoundingClientRect()).filter(r => r.bottom > 0 && r.top < H && r.width > 0); };
+  let hoverEl = null, hoverA = 0, hoverR = null;
   const onMedia = (x, y) => { for (const r of rects) if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true; return false; };
   let W, H, dpr;
   let mx = -9999, my = -9999, sx = -9999, sy = -9999, energy = 0;
@@ -69,7 +70,8 @@
     const S = W < 700 ? Math.max(12, cfg.spacing * 0.85) : cfg.spacing;
     const R = W < 700 ? cfg.reach * 0.75 : cfg.reach;
     g.clearRect(0, 0, W, H);
-    readRects();
+    if (!hoverR || hoverA < 0.01) return;
+    const hr = hoverR;
     const oy = scrollY % S;
     g.lineWidth = 1; g.lineCap = 'butt';
     g.strokeStyle = `rgba(${INK}, ${cfg.rest})`;
@@ -80,8 +82,7 @@
       let k = d < R ? Math.pow(1 - d / R, 1.6) * energy : 0;
       let X = x, Y = y;
       if (gusts.length) { const [gk, gx, gy] = gustAt(x, y); k = Math.min(1, k + gk); X += gx * cfg.sway; Y += gy * cfg.sway; }
-      if (onMedia(X, Y)) { media.push(X, Y, k); continue; }
-      if (k > 0.02) act.push(X, Y, k); else plus(X, Y, cfg.size);
+      if (X >= hr.left && X <= hr.right && Y >= hr.top && Y <= hr.bottom) media.push(X, Y, k);
     }
     g.stroke();
     for (let n = 0; n < act.length; n += 3) {
@@ -92,7 +93,7 @@
     // On images: tomato, a touch stronger so it reads on any picture.
     for (let n = 0; n < media.length; n += 3) {
       const x = media[n], y = media[n + 1], k = media[n + 2];
-      g.strokeStyle = `rgba(${TOMATO}, ${0.75 + k * 0.25})`;
+      g.strokeStyle = `rgba(${TOMATO}, ${(0.75 + k * 0.25) * hoverA})`;
       g.beginPath(); plus(x, y, cfg.size + 0.3 + k * cfg.grow); g.stroke();
     }
   }
@@ -110,6 +111,12 @@
       }
       // Settles after movement but stays a little alive while the pointer rests; fades if it leaves.
       energy = mx < -9000 ? Math.max(0, energy - dt * 2) : Math.max(cfg.linger, energy - dt * 0.5);
+      // which image is under the pointer; fade the grid in and out on it
+      const el = mx > -9000 ? document.elementsFromPoint(mx, my).find(e => e.matches && e.matches(MEDIA)) : null;
+      if (el) { hoverEl = el; }
+      hoverA += ((el ? 1 : 0) - hoverA) * Math.min(1, dt * 8);
+      hoverR = hoverEl ? hoverEl.getBoundingClientRect() : null;
+      if (!el && hoverA < 0.01) hoverEl = null;
       for (const q of gusts) q.t += dt;
       while (gusts.length && gusts[0].t > gusts[0].life) gusts.shift();
       if (!document.hidden && Math.random() < cfg.gusts * dt && gusts.length < 3) spawnGust();
