@@ -393,3 +393,4 @@ body { padding-bottom: 48px; }
 .xtweak__btns { display: flex; gap: 6px; margin-top: 4px; }
 .xtweak__btns button { flex: 1; background: #2a2a2a; padding: 6px; }
 .xtweak__btns button:hover { background: #3a3a3a; }
+.hero { padding-top: clamp(140px, 22vh, 240px); }
