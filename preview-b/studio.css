@@ -428,3 +428,5 @@ main { padding-bottom: clamp(160px, 28vh, 320px); }
 .dcard--back span { font-family: var(--sans); color: #fff; font-size: calc(var(--cw) * .2); letter-spacing: .02em; }
 .deck .hero__sub { margin: 0; max-width: 62ch; will-change: transform, opacity; }
 @media (prefers-reduced-motion: reduce) { .hero.deck { height: auto; } .deck__stage { position: static; height: auto; padding: 140px 0 40px; } }
+/* Footer line sits on the bottom edge at the end of the scroll, level with the corners */
+.footer { padding: 0 0 8px !important; line-height: 22px; }
