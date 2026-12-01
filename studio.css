@@ -180,3 +180,40 @@ h2 {
 .hero__portrait { display: block; width: clamp(220px, 28vw, 380px); height: auto; margin: 0 auto; }
 .hero { padding-top: clamp(70px, 10vh, 120px); }
 .hero h1 { color: #000; margin-top: 8px; }
+
+/* Hero: portrait beside name, role and location, above the tagline */
+.hero { text-align: left; padding-top: clamp(80px, 12vh, 140px); }
+.hero__top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(14px, 2vw, 28px); align-items: end; }
+.hero__portrait { width: clamp(120px, 18vw, 240px); margin: 0; }
+.hero__id { display: grid; gap: 4px; justify-items: start; }
+.hero h1 { font-family: var(--sans); font-size: var(--fs-l); color: #000; margin: 0; line-height: 1.15; letter-spacing: -0.01em; }
+.hero__role { font-size: var(--fs-m); color: #000; background: #fff; padding: 0 6px; }
+.hero__sub { margin-top: clamp(28px, 5vh, 56px); }
+
+/* Location with hover overlay */
+.loc { position: relative; justify-content: flex-start; gap: 6px; flex-wrap: wrap; margin: 4px 0 0; color: var(--muted); font-size: var(--fs-s); cursor: default; outline: none; }
+.loc__pin { color: rgb(var(--haze)); width: 9px; height: 12px; }
+.loc__coords { font-family: "JetBrains Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; padding: 0 4px; transition: background .15s, color .15s; }
+.loc:hover .loc__coords, .loc:focus-visible .loc__coords { background: #000; color: #fff; }
+.loc__pop {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 20; display: grid; justify-items: center; gap: 6px;
+  width: 180px; padding: 10px; background: #fff; color: #000; box-shadow: 0 12px 40px rgba(0, 0, 0, .14);
+  opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity .18s, transform .18s;
+}
+.loc:hover .loc__pop, .loc:focus-visible .loc__pop { opacity: 1; transform: none; }
+.loc__globe { width: 160px; height: 160px; }
+.loc__time { font-size: var(--fs-s); font-family: "JetBrains Mono", ui-monospace, monospace; text-align: center; }
+@media (max-width: 420px) {
+  .hero__top { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loc__pop { transition: none; }
+}
+
+/* Nav links centred; ЛАНА in regular Inter */
+.nav__inner { position: relative; }
+.nav__links { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mascot__word { font-family: var(--sans) !important; font-weight: 400 !important; letter-spacing: .04em; }
+@media (max-width: 560px) {
+  .nav__links { position: static; transform: none; justify-content: center; }
+}
