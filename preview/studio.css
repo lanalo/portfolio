@@ -394,3 +394,6 @@ body { padding-bottom: 48px; }
 .xtweak__btns button { flex: 1; background: #2a2a2a; padding: 6px; }
 .xtweak__btns button:hover { background: #3a3a3a; }
 .hero { padding-top: clamp(140px, 22vh, 240px); }
+
+/* Cross grid above the content, inverting what it passes over */
+.bg-grid { z-index: 5 !important; mix-blend-mode: difference; }
