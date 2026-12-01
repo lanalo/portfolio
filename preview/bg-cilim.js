@@ -89,19 +89,19 @@
     }
 
     const MODES_RUN = {
-      // 1. Loom: warp threads, then the weft goes row by row from the bottom,
+      // 1. Loom: warp threads, then the weft goes row by row from the top,
       //    a shuttle crossing each row. When full, it fades and starts over.
       loom() {
         warp(0.5);
-        let j = rows - 1, i = 0, dir = 1, fade = 0;
+        let j = 0, i = 0, dir = 1, fade = 0;
         return {
           step(dt) {
             if (fade) { fade -= dt; cv.style.opacity = OPACITY.loom * Math.max(0, fade / 1.5); if (fade <= 0) { cv.style.opacity = OPACITY.loom; start(); } return; }
-            let n = Math.max(1, Math.round(cols * dt * 2.2));
+            let n = Math.max(1, Math.round(cols * dt * 3.5));
             while (n--) {
               const ii = dir > 0 ? i : cols - 1 - i;
               cell(ii, j, colour(ii, j));
-              if (++i >= cols) { i = 0; dir = -dir; if (--j < 0) { fade = 1.5; return; } }
+              if (++i >= cols) { i = 0; dir = -dir; if (++j >= rows) { fade = 1.5; return; } }
             }
             const ii = dir > 0 ? i : cols - 1 - i;
             g.fillStyle = '#efe6d6'; g.fillRect(ii * S, j * S + S * 0.3, S, S * 0.4);
