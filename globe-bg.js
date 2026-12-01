@@ -33,8 +33,8 @@
     if (now - last > 33 || still) { // ~30fps is plenty for a slow turn
       last = now;
       const t = now / 1000;
-      const lon0 = still ? LON : LON + Math.sin(t * 0.05) * 70; // drifts around Belgrade and back
-      const lat0 = 25;
+      const lon0 = still ? LON : LON + Math.sin(t * 0.06) * 28; // sways gently, Serbia always facing you
+      const lat0 = 30;
       g.clearRect(0, 0, W, H);
       const dot = Math.max(1, R / 220);
       for (let lat = -80; lat <= 80; lat += 10) for (let lon = -180; lon < 180; lon += 3) {
@@ -49,11 +49,23 @@
       }
       const b = proj(LAT, LON, lat0, lon0);
       if (b) {
-        const pulse = still ? 0 : (t % 2) / 2;
-        g.strokeStyle = `rgba(118,84,196,${0.6 * (1 - pulse)})`; g.lineWidth = 1.5;
-        g.beginPath(); g.arc(b[0], b[1], 6 + pulse * 28, 0, Math.PI * 2); g.stroke();
-        g.fillStyle = 'rgba(118,84,196,.75)';
-        g.beginPath(); g.arc(b[0], b[1], 5, 0, Math.PI * 2); g.fill();
+        // Soft glow over Serbia
+        const glow = g.createRadialGradient(b[0], b[1], 0, b[0], b[1], R * 0.28);
+        glow.addColorStop(0, 'rgba(118,84,196,.28)');
+        glow.addColorStop(1, 'rgba(118,84,196,0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(b[0], b[1], R * 0.28, 0, Math.PI * 2); g.fill();
+        // Three rings rippling out, staggered
+        if (!still) for (let k = 0; k < 3; k++) {
+          const p = ((t + k * 0.8) % 2.4) / 2.4;
+          g.strokeStyle = `rgba(118,84,196,${0.7 * (1 - p)})`; g.lineWidth = 2;
+          g.beginPath(); g.arc(b[0], b[1], 6 + p * R * 0.32, 0, Math.PI * 2); g.stroke();
+        }
+        // The pin, breathing
+        const beat = still ? 1 : 1 + 0.25 * Math.sin(t * 4);
+        g.fillStyle = 'rgba(118,84,196,.9)';
+        g.beginPath(); g.arc(b[0], b[1], 6 * beat, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fff';
+        g.beginPath(); g.arc(b[0], b[1], 2.2, 0, Math.PI * 2); g.fill();
       }
     }
     if (!still) requestAnimationFrame(frame);
