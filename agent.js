@@ -94,20 +94,33 @@
   const flipEl = document.querySelector('.flip');
   if (flipEl) {
     const img = flipEl.querySelector('img');
-    const N = 19, srcs = Array.from({ length: N }, (_, i) => `assets/selfies/${String(i + 1).padStart(2, '0')}.jpg`);
-    srcs.forEach(s => { const p = new Image(); p.src = s; });
+    // 22 stills (selfies and working photos); the last one is a Live Photo
+    // played as a short frame sequence before the flipbook moves on.
+    const N = 22, LIVE = N - 1, LIVE_FRAMES = 13;
+    const srcs = Array.from({ length: N }, (_, i) => `assets/selfies/${String(i + 1).padStart(2, '0')}.jpg?v=2`);
+    const live = Array.from({ length: LIVE_FRAMES }, (_, i) => `assets/selfies/live/${String(i + 1).padStart(2, '0')}.jpg?v=2`);
+    srcs.concat(live).forEach(s => { const p = new Image(); p.src = s; });
     let k = 0, fast = false, timer;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const show = () => {
       k = (k + 1) % N;
       img.src = srcs[k];
       img.style.transform = `rotate(${(Math.random() * 8 - 4).toFixed(1)}deg) translateY(${fast ? -2 : 0}px)`;
     };
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const loop = () => { show(); timer = setTimeout(loop, fast ? 110 : 650); };
+    const playLive = (done) => {
+      let f = 0;
+      const step = () => { img.src = live[f]; f++; if (f < LIVE_FRAMES) timer = setTimeout(step, 90); else timer = setTimeout(done, 500); };
+      step();
+    };
+    const loop = () => {
+      show();
+      if (k === LIVE && !still) { playLive(loop); return; }
+      timer = setTimeout(loop, fast ? 110 : 650);
+    };
     if (!still) timer = setTimeout(loop, 650);
     flipEl.addEventListener('pointerenter', () => { fast = true; clearTimeout(timer); if (!still) loop(); });
     flipEl.addEventListener('pointerleave', () => { fast = false; });
-    flipEl.addEventListener('click', () => { k = Math.floor(Math.random() * N) - 1; show(); });
+    flipEl.addEventListener('click', () => { clearTimeout(timer); k = Math.floor(Math.random() * N) - 1; if (still) show(); else loop(); });
   }
 
   // Location hover: coordinates scramble and settle; a small dotted globe

@@ -325,3 +325,8 @@ body { padding-bottom: 48px; }
 .wc__video { display: block; width: 100%; height: auto; max-width: 100%; background: #eeeaf7; image-rendering: auto; }
 .wc--pd .wc__vis--sand { background: #f2ebdf; }
 .bn--4 .wc__vis--stack { aspect-ratio: 1 / 1; padding: 6% 5%; }
+
+/* Unbabel: the glossary video fills the card height, cropped to its right side; logo sits on top */
+.bn--4 .wc__vis--stack { position: relative; display: block; padding: 0; overflow: hidden; }
+.bn--4 .wc__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; background: none; }
+.bn--4 .wc__logo--sm { position: absolute; top: 14px; left: 14px; z-index: 1; width: 40px; height: 40px; }
