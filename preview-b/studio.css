@@ -406,3 +406,8 @@ main { padding-bottom: clamp(160px, 28vh, 320px); }
   .bn--6 { grid-column: 1 / 6 !important; margin-top: clamp(-120px, -6vw, -40px) !important; }
   .bn--7 { grid-column: 8 / 13 !important; }
 }
+.xtweak { max-height: calc(100vh - 100px); overflow: auto; }
+.xtweak__presets { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 4px; }
+.xtweak__presets button { background: #2a2a2a; padding: 5px 7px; }
+.xtweak__presets button:hover, .xtweak__presets button.on { background: rgb(var(--haze)); color: #fff; }
+.xtweak__hint { margin: 2px 0 0; color: #888; }
