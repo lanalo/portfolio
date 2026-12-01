@@ -9,6 +9,7 @@
     glow: 26,          // haze width, px
     blur: 14,          // haze softness, px
     length: 450,       // how long the trail lasts, ms
+    lag: 0.12,         // how loosely the trail follows (lower = further behind)
     haze: 0.55         // haze strength
   };
   const SCHEMA = [
@@ -20,7 +21,8 @@
     ['rng', 'blur', 'Softness', [0, 40, 1]],
     ['rng', 'haze', 'Haze strength', [0.05, 1, 0.05]],
     ['h', 'Trail'],
-    ['rng', 'length', 'Trail length (ms)', [100, 2000, 25]]
+    ['rng', 'length', 'Trail length (ms)', [100, 2000, 25]],
+    ['rng', 'lag', 'Follow tightness', [0.03, 0.5, 0.01]]
   ];
 
   const q = location.search + location.hash;
@@ -54,14 +56,24 @@
   size();
   addEventListener('resize', size);
 
-  // Recent pointer positions with their time.
+  // The trail follows a point that chases the pointer, so it trails
+  // behind the cursor like a tail instead of sitting under it.
   const pts = [];
+  let tx = null, ty = null, fx = null, fy = null;
   addEventListener('pointermove', e => {
-    if (e.target.closest && e.target.closest('.tweak, .agent')) return;
-    pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-    if (pts.length > 400) pts.shift();
+    if (e.target.closest && e.target.closest('.tweak, .agent')) { tx = null; return; }
+    tx = e.clientX; ty = e.clientY;
+    if (fx === null) { fx = tx; fy = ty; }
   }, { passive: true });
-  document.addEventListener('pointerleave', () => { pts.length = 0; });
+  document.addEventListener('pointerleave', () => { tx = null; });
+  function follow(now) {
+    if (tx === null || fx === null) return;
+    const dx = tx - fx, dy = ty - fy;
+    if (Math.hypot(dx, dy) < 0.4) return;
+    fx += dx * cfg.lag; fy += dy * cfg.lag;
+    pts.push({ x: fx, y: fy, t: now });
+    if (pts.length > 400) pts.shift();
+  }
 
   // Draw the trail as short segments that get thinner and fainter with age.
   function stroke(now, width, alpha, colour) {
@@ -78,6 +90,7 @@
 
   let drawn = false;
   function tick(now) {
+    follow(now);
     while (pts.length && now - pts[0].t > cfg.length) pts.shift();
     if (pts.length > 1) {
       ctx.clearRect(0, 0, innerWidth, innerHeight);
