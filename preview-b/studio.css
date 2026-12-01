@@ -371,3 +371,10 @@ body { padding-bottom: 48px; }
 .bgpick a { padding: 4px 6px; color: inherit; text-decoration: none; }
 .bgpick a.on, .bgpick a:hover { background: #111; color: #fff; }
 
+
+/* Portrait takes the accent colour: the halftone image is used as a mask */
+.hero__portrait { background: rgb(var(--haze)); object-position: -99999px 0;
+  -webkit-mask: url(assets/portrait.png) center / 100% 100% no-repeat; mask: url(assets/portrait.png) center / 100% 100% no-repeat; }
+/* Colour chooser (preview only) */
+.colorpick a { display: inline-flex; align-items: center; gap: 5px; }
+.colorpick i { width: 9px; height: 9px; background: var(--sw); display: inline-block; }
