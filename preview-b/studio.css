@@ -315,3 +315,13 @@ body { padding-bottom: 48px; }
 @media (prefers-reduced-motion: reduce) {
   .wc__shot--pan { animation: none; transform: scale(1.4); transform-origin: 50% 50%; }
 }
+
+/* PandaDoc workspaces on light sand */
+.wc__vis--sand { background: #f2ebdf; }
+.wc__shot--fit { object-fit: contain; padding: 8%; }
+/* Unbabel: logo above a small, crisp video */
+.wc__vis--stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(14px, 2vw, 24px); padding: 8%; }
+.wc__logo--sm { width: clamp(44px, 4.5vw, 64px); height: auto; }
+.wc__video { display: block; width: 100%; height: auto; max-width: 100%; background: #eeeaf7; image-rendering: auto; }
+.wc--pd .wc__vis--sand { background: #f2ebdf; }
+.bn--4 .wc__vis--stack { aspect-ratio: 1 / 1; padding: 6% 5%; }
