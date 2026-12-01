@@ -397,3 +397,7 @@ body { padding-bottom: 48px; }
 
 /* Cross grid above the content, inverting what it passes over */
 .bg-grid { z-index: 5 !important; }
+
+/* Footer line: fixed at the bottom centre, white, level with the corner links */
+.footer { position: fixed !important; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 40 !important; padding: 0 !important; max-width: none; width: auto; color: #fff; display: block; line-height: 22px; white-space: nowrap; pointer-events: none; }
+@media (max-width: 700px) { .footer { bottom: 40px; } }
