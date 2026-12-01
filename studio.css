@@ -411,3 +411,5 @@ main { padding-bottom: clamp(160px, 28vh, 320px); }
 .xtweak__presets button { background: #2a2a2a; padding: 5px 7px; }
 .xtweak__presets button:hover, .xtweak__presets button.on { background: rgb(var(--haze)); color: #fff; }
 .xtweak__hint { margin: 2px 0 0; color: #888; }
+.bg-grid--diff { mix-blend-mode: difference; }
+.xtweak__sec { margin: 8px 0 2px; color: #fff; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; }
