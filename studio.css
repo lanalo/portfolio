@@ -396,4 +396,4 @@ body { padding-bottom: 48px; }
 .hero { padding-top: clamp(140px, 22vh, 240px); }
 
 /* Cross grid above the content, inverting what it passes over */
-.bg-grid { z-index: 5 !important; mix-blend-mode: difference; }
+.bg-grid { z-index: 5 !important; }
