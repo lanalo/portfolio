@@ -2,8 +2,8 @@
 // the pointer enlarge and darken, then ease back. No rotation. Scrolls with
 // the page. Now and then a gust ripples across part of the grid, like wind.
 // Still under reduced motion.
-// The grid sits above the page with a difference blend, so crosses invert
-// whatever they pass over (cards, images, text) and stay visible everywhere.
+// The grid sits above the page and reacts to it: crosses that fall on images,
+// videos and card visuals turn tomato, so the grid stays visible over them.
 {
   const DEFAULTS = { spacing: 17, size: 0.7, grow: 1.4, reach: 80, rest: 0.16, active: 0.66, follow: 0.1, linger: 0.67, gusts: 0.2, gustStrength: 0.7, sway: 3 };
   const cfg = { ...DEFAULTS };
@@ -14,7 +14,12 @@
   cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
   const g = cv.getContext('2d');
-  const INK = '255, 255, 255';
+  const INK = '40, 38, 36';
+  const TOMATO = '222, 72, 48';
+  const MEDIA = '.wc__vis, .hero__portrait, .flip, .about img, video';
+  let rects = [];
+  const readRects = () => { rects = [...document.querySelectorAll(MEDIA)].map(e => e.getBoundingClientRect()).filter(r => r.bottom > 0 && r.top < H && r.width > 0); };
+  const onMedia = (x, y) => { for (const r of rects) if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return true; return false; };
   let W, H, dpr;
   let mx = -9999, my = -9999, sx = -9999, sy = -9999, energy = 0;
 
@@ -64,16 +69,18 @@
     const S = W < 700 ? Math.max(12, cfg.spacing * 0.85) : cfg.spacing;
     const R = W < 700 ? cfg.reach * 0.75 : cfg.reach;
     g.clearRect(0, 0, W, H);
+    readRects();
     const oy = scrollY % S;
     g.lineWidth = 1; g.lineCap = 'butt';
     g.strokeStyle = `rgba(${INK}, ${cfg.rest})`;
     g.beginPath();
-    const act = [];
+    const act = [], media = [];
     for (let y = -oy + S / 2; y < H + S; y += S) for (let x = S / 2; x < W; x += S) {
       const d = Math.hypot(x - sx, y - sy);
       let k = d < R ? Math.pow(1 - d / R, 1.6) * energy : 0;
       let X = x, Y = y;
       if (gusts.length) { const [gk, gx, gy] = gustAt(x, y); k = Math.min(1, k + gk); X += gx * cfg.sway; Y += gy * cfg.sway; }
+      if (onMedia(X, Y)) { media.push(X, Y, k); continue; }
       if (k > 0.02) act.push(X, Y, k); else plus(X, Y, cfg.size);
     }
     g.stroke();
@@ -81,6 +88,12 @@
       const x = act[n], y = act[n + 1], k = act[n + 2];
       g.strokeStyle = `rgba(${INK}, ${cfg.rest + k * (cfg.active - cfg.rest)})`;
       g.beginPath(); plus(x, y, cfg.size + k * cfg.grow); g.stroke();
+    }
+    // On images: tomato, a touch stronger so it reads on any picture.
+    for (let n = 0; n < media.length; n += 3) {
+      const x = media[n], y = media[n + 1], k = media[n + 2];
+      g.strokeStyle = `rgba(${TOMATO}, ${0.75 + k * 0.25})`;
+      g.beginPath(); plus(x, y, cfg.size + 0.3 + k * cfg.grow); g.stroke();
     }
   }
 

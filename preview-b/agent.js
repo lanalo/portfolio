@@ -123,33 +123,28 @@
     flipEl.addEventListener('click', () => { clearTimeout(timer); k = Math.floor(Math.random() * N) - 1; if (still) show(); else loop(); });
   }
 
-  // Gradient Studies card: the iframe is on the same origin, so show only the
-  // painting and roll a new composition every few seconds. The app keeps its
-  // history in localStorage, so that is restored after each roll.
+  // Gradient Studies card: shows the real tool (same origin), scaled to fit.
+  // Its sliders are driven slowly so the gradient morphs while the controls
+  // visibly move; now and then it rolls a new composition with the app's own
+  // crossfade. The app saves to localStorage, so that is restored each time.
   const gsFrame = document.querySelector('.wc__live');
   if (gsFrame) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // The iframe can finish loading before this script runs, and the app
-    // builds its canvas after load, so poll until the painting is there.
+    const VW = 1200, VH = 900;
+    const fit = () => { const w = gsFrame.parentElement.clientWidth; gsFrame.style.transform = `scale(${w / VW})`; };
+    gsFrame.style.width = VW + 'px'; gsFrame.style.height = VH + 'px';
+    fit(); new ResizeObserver(fit).observe(gsFrame.parentElement);
     let tries = 0, started = false;
     const tryStart = () => {
       if (started) return;
       let doc;
       try { doc = gsFrame.contentDocument; } catch (e) { return; }
       const cv = doc && doc.readyState !== 'loading' && doc.getElementById('cv');
-      if (!cv || !doc.querySelector('.frame')) { if (++tries < 60) setTimeout(tryStart, 250); return; }
+      if (!cv || !doc.getElementById('k-rotate')) { if (++tries < 60) setTimeout(tryStart, 250); return; }
       started = true;
-      const st = doc.createElement('style');
-      st.textContent = 'body>*{visibility:hidden}.frame,.frame *{visibility:visible}' +
-        '.frame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;z-index:99999;transition:opacity .45s ease}' +
-        '.frame canvas{width:100%!important;height:100%!important;object-fit:cover}.frame.gs-out{opacity:0}' +
-        // ancestors with a transform would trap the fixed frame inside them
-        '.main,*:has(> .frame),*:has(.frame){transform:none!important;contain:none!important;filter:none!important;animation:none!important}';
-      doc.head.appendChild(st);
-      gsFrame.classList.add('is-painting');
+      gsFrame.classList.add('is-live');
       if (still) return;
-      const ls = gsFrame.contentWindow.localStorage;
-      const snap = {};
+      const win = gsFrame.contentWindow, ls = win.localStorage, snap = {};
       try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k.startsWith('bloom-field')) snap[k] = ls.getItem(k); } } catch (e) {}
       const restore = () => {
         try {
@@ -157,18 +152,33 @@
           for (const k in snap) ls.setItem(k, snap[k]);
         } catch (e) {}
       };
-      const frame = doc.querySelector('.frame');
-      let visible = true;
+      // knob id, swing either side of its current value
+      const KNOBS = [['k-rotate', 35], ['k-x', 14], ['k-y', 10], ['k-hue', 25], ['k-reach', 15]];
+      const els = KNOBS.map(([id, sw]) => { const el = doc.getElementById(id); return el && { el, sw, base: +el.value, min: +el.min, max: +el.max, ph: Math.random() * 6 }; }).filter(Boolean);
+      const rebase = () => els.forEach(k => { k.base = +k.el.value; });
+      let visible = true, t = 0, last = 0, acc = 0, sinceRoll = 0;
       new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(gsFrame);
-      setInterval(() => {
-        if (!visible || document.hidden) return;
-        frame.classList.add('gs-out');
-        setTimeout(() => {
-          cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-          setTimeout(restore, 300);
-          frame.classList.remove('gs-out');
-        }, 450);
-      }, 3600);
+      const tick = now => {
+        const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+        if (visible && !document.hidden) {
+          t += dt; acc += dt; sinceRoll += dt;
+          if (acc > 0.08) {
+            acc = 0;
+            els.forEach((k, i) => {
+              const v = Math.max(k.min, Math.min(k.max, Math.round(k.base + k.sw * Math.sin(t * (0.22 + i * 0.07) + k.ph))));
+              if (+k.el.value !== v) { k.el.value = v; k.el.dispatchEvent(new win.Event('input', { bubbles: true })); }
+            });
+          }
+          if (sinceRoll > 11) {
+            sinceRoll = 0;
+            cv.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+            setTimeout(() => { rebase(); restore(); }, 300);
+          }
+          if (Math.floor(t) % 3 === 0 && acc === 0) restore();
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
     };
     gsFrame.addEventListener('load', () => { tries = 0; tryStart(); });
     tryStart();
