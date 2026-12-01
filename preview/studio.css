@@ -413,3 +413,18 @@ main { padding-bottom: clamp(160px, 28vh, 320px); }
 .xtweak__hint { margin: 2px 0 0; color: #888; }
 .bg-grid--diff { mix-blend-mode: difference; }
 .xtweak__sec { margin: 8px 0 2px; color: #fff; text-transform: uppercase; letter-spacing: .06em; font-size: 10px; }
+
+/* Hero as a deck of cards that deals out as you scroll */
+.hero.deck { height: 240vh; padding-top: 0 !important; padding-bottom: 0; position: relative; }
+.deck__stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 5vh, 48px); }
+.deck__cards { --cw: clamp(170px, 22vw, 280px); position: relative; height: calc(var(--cw) * 1.3); }
+.dcard { position: absolute; top: 0; left: 0; width: var(--cw); height: calc(var(--cw) * 1.24); background: #fff; padding: calc(var(--cw) * .05); display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 8px 24px rgba(0,0,0,.12); transform-origin: 50% 90%; will-change: transform; }
+.dcard .hero__portrait { width: 100%; height: auto; aspect-ratio: 1; }
+.dcard__foot { display: flex; justify-content: space-between; font: 400 10px/1.2 'JetBrains Mono', monospace; color: #555; padding-top: 8px; }
+.dcard--id h1 { margin: 0 0 6px; }
+.dcard--id .hero__role { display: inline-block; background: rgb(var(--haze)); color: #fff; }
+.dcard__label { font: 400 10px/1.2 'JetBrains Mono', monospace; color: #555; }
+.dcard--back { background: rgb(var(--haze)); align-items: center; justify-content: center; }
+.dcard--back span { font-family: var(--sans); color: #fff; font-size: calc(var(--cw) * .2); letter-spacing: .02em; }
+.deck .hero__sub { margin: 0; max-width: 62ch; will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .hero.deck { height: auto; } .deck__stage { position: static; height: auto; padding: 140px 0 40px; } }
