@@ -356,3 +356,9 @@ body { padding-bottom: 48px; }
 }
 @media (prefers-reduced-motion: reduce) { .bn--4 .wc__video { animation: none; } }
 #work.wrap { padding-left: clamp(20px, 4vw, 56px); padding-right: clamp(20px, 4vw, 56px); }
+/* Mid widths: one card per row, alternating left and right, so images stay large */
+@media (min-width: 561px) and (max-width: 900px) {
+  .bento .wc { grid-row: auto !important; margin-top: 0 !important; }
+  .bn--1, .bn--3, .bn--5, .bn--7 { grid-column: 1 / 6 !important; }
+  .bn--2, .bn--4, .bn--6 { grid-column: 2 / 7 !important; }
+}
