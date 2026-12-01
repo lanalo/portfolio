@@ -175,3 +175,8 @@ h2 {
 /* Glow trail: fixed to the screen, above the paper, under the content */
 .glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .paint { display: none; }
+
+/* Hero portrait: abstract halftone in the haze colour */
+.hero__portrait { display: block; width: clamp(200px, 26vw, 340px); height: auto; margin: 0 auto; }
+.hero { padding-top: clamp(70px, 10vh, 120px); }
+.hero h1 { color: #000; margin-top: 8px; }
