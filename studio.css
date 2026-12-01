@@ -366,8 +366,8 @@ body { padding-bottom: 48px; }
 .wc--pd .wc__vis--sand { background: #faf6ef; }
 .wc__shot--modal { object-fit: contain; padding: 9% 8%; filter: drop-shadow(0 10px 24px rgba(0,0,0,.22)); }
 /* Background version chooser (preview only) */
-.bgpick { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 20; display: flex; gap: 2px; align-items: center; font: 400 11px/1 'JetBrains Mono', monospace; background: rgba(240,238,235,.85); padding: 3px; backdrop-filter: blur(4px); }
+.bgpick { position: fixed; left: 50%; top: 40px; transform: translateX(-50%); z-index: 20; display: flex; gap: 2px; align-items: center; font: 400 11px/1 'JetBrains Mono', monospace; background: rgba(240,238,235,.85); padding: 3px; backdrop-filter: blur(4px); }
 .bgpick span { padding: 4px 6px; color: #777; }
 .bgpick a { padding: 4px 6px; color: inherit; text-decoration: none; }
 .bgpick a.on, .bgpick a:hover { background: #111; color: #fff; }
-@media (max-width: 700px) { .bgpick { bottom: 44px; } }
+
