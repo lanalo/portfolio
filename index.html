@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Unbounded:wght@900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=1796089856">
-  <link rel="stylesheet" href="studio.css?v=1796093404">
+  <link rel="stylesheet" href="studio.css?v=1796093599">
 </head>
 <body id="top">
   <header class="nav">
@@ -35,15 +35,19 @@
   </header>
 
   <main>
-    <section class="hero wrap">
-      <div class="hero__top">
-        <img class="hero__portrait" src="assets/portrait.png?v=1796086341" alt="Abstract halftone portrait of Lana" width="1008" height="1008">
-        <div class="hero__id">
-          <h1>Lana Loncar</h1>
-          <p class="hero__role">Product Design Lead</p>
+    <section class="hero wrap deck">
+      <div class="deck__stage">
+        <div class="deck__cards">
+          <div class="dcard dcard--back" aria-hidden="true"><span>ЛАНА</span></div>
+          <div class="dcard dcard--photo"><img class="hero__portrait" src="assets/portrait.png?v=1796086341" alt="Abstract halftone portrait of Lana" width="1008" height="1008"><span class="dcard__foot"><span>Belgrade</span><span>44.81° N</span></span></div>
+          <div class="dcard dcard--id">
+            <span class="dcard__label">Portfolio · 2026</span>
+            <div><h1>Lana Loncar</h1><p class="hero__role">Product Design Lead</p></div>
+            <span class="dcard__foot"><span>Growth · PandaDoc</span><span>2023 –</span></span>
+          </div>
         </div>
+        <p class="hero__sub">A decade in product design. Outcomes over aesthetics, process over heroics, teams that scale. I pace work to the problem, not the timeline.</p>
       </div>
-      <p class="hero__sub">A decade in product design. Outcomes over aesthetics, process over heroics, teams that scale. I pace work to the problem, not the timeline.</p>
     </section>
 
     <section id="work" class="section wrap">
@@ -152,6 +156,7 @@
   </footer>
   <script>document.querySelectorAll('.y').forEach(e => e.textContent = new Date().getFullYear());</script>
   <script src="agent.js?v=1796092282"></script>
+  <script src="deck.js?v=1796093599"></script>
   <script src="bg-cross.js?v=1796093404"></script>
 </body>
 </html>
