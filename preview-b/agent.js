@@ -109,4 +109,78 @@
     flipEl.addEventListener('pointerleave', () => { fast = false; });
     flipEl.addEventListener('click', () => { k = Math.floor(Math.random() * N) - 1; show(); });
   }
+
+  // Location hover: coordinates scramble and settle; a small dotted globe
+  // spins to Belgrade with a pulsing pin, plus the local time there.
+  const loc = document.querySelector('.loc');
+  if (loc && loc.querySelector('.loc__globe')) {
+    const coords = loc.querySelector('.loc__coords');
+    const timeEl = loc.querySelector('.loc__time');
+    const cv = loc.querySelector('.loc__globe');
+    const g = cv.getContext('2d');
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = 160 * dpr; cv.height = 160 * dpr; g.scale(dpr, dpr);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const LAT = 44.81, LON = 20.46, R = 70, C = 80, rad = Math.PI / 180;
+    let raf = 0, t0 = 0, scrambleTimer = 0;
+
+    const fmtTime = () => {
+      try {
+        return 'Belgrade · ' + new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', minute: '2-digit' }).format(new Date()) + ' local time';
+      } catch (e) { return 'Belgrade, Serbia'; }
+    };
+    // Orthographic projection centred on (lat0, lon0).
+    function proj(lat, lon, lat0, lon0) {
+      const f = lat * rad, l = (lon - lon0) * rad, f0 = lat0 * rad;
+      const cosc = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
+      if (cosc < 0) return null; // far side
+      return [C + R * Math.cos(f) * Math.sin(l), C - R * (Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l)), cosc];
+    }
+    function frame(now) {
+      if (!t0) t0 = now;
+      const t = (now - t0) / 1000;
+      // Spin in from 90° away and ease onto Belgrade.
+      const k = still ? 1 : Math.min(1, t / 1.4), ease = 1 - Math.pow(1 - k, 3);
+      const lon0 = LON - 90 * (1 - ease) + (k >= 1 && !still ? Math.sin(t * 0.6) * 6 : 0);
+      const lat0 = LAT * ease + 10 * (1 - ease);
+      g.clearRect(0, 0, 160, 160);
+      g.fillStyle = 'rgba(118,84,196,.08)'; g.beginPath(); g.arc(C, C, R, 0, Math.PI * 2); g.fill();
+      // dotted graticule
+      for (let lat = -80; lat <= 80; lat += 10) for (let lon = -180; lon < 180; lon += 6) {
+        const p = proj(lat, lon, lat0, lon0); if (!p) continue;
+        g.fillStyle = `rgba(0,0,0,${0.12 + 0.5 * p[2]})`; g.fillRect(p[0], p[1], 1.2, 1.2);
+      }
+      for (let lon = -180; lon < 180; lon += 15) for (let lat = -84; lat <= 84; lat += 4) {
+        const p = proj(lat, lon, lat0, lon0); if (!p) continue;
+        g.fillStyle = `rgba(0,0,0,${0.08 + 0.35 * p[2]})`; g.fillRect(p[0], p[1], 1, 1);
+      }
+      // Belgrade pin with a pulse
+      const b = proj(LAT, LON, lat0, lon0);
+      if (b) {
+        const pulse = still ? 0 : (t % 1.4) / 1.4;
+        g.strokeStyle = `rgba(118,84,196,${1 - pulse})`; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(b[0], b[1], 4 + pulse * 14, 0, Math.PI * 2); g.stroke();
+        g.fillStyle = '#7654c4'; g.beginPath(); g.arc(b[0], b[1], 3.5, 0, Math.PI * 2); g.fill();
+      }
+      timeEl.textContent = fmtTime();
+      raf = requestAnimationFrame(frame);
+    }
+    function scramble() {
+      const target = coords.dataset.text, digits = '0123456789';
+      let n = 0;
+      clearInterval(scrambleTimer);
+      if (still) { coords.textContent = target; return; }
+      scrambleTimer = setInterval(() => {
+        n++;
+        coords.textContent = [...target].map((ch, i) => /\d/.test(ch) && i >= n / 2 ? digits[(Math.random() * 10) | 0] : ch).join('');
+        if (n / 2 > target.length) { clearInterval(scrambleTimer); coords.textContent = target; }
+      }, 30);
+    }
+    const open = () => { t0 = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); scramble(); };
+    const close = () => { cancelAnimationFrame(raf); };
+    loc.addEventListener('pointerenter', open);
+    loc.addEventListener('pointerleave', close);
+    loc.addEventListener('focus', open);
+    loc.addEventListener('blur', close);
+  }
 }
