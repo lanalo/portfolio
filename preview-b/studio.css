@@ -299,3 +299,19 @@ body { padding-bottom: 48px; }
   .corner .loc span:nth-of-type(2) { display: none; } /* hide coordinates on small phones */
   .corner__links a, .corner .loc { font-size: var(--fs-s); }
 }
+
+/* Monetization card: a slow camera pan across the upgrade modal */
+.wc__vis--pan { background: #e9e7e4; }
+.wc__shot--pan {
+  transform: scale(1.55); transform-origin: 38% 52%;
+  animation: wc-pan 16s ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes wc-pan {
+  0%   { transform: scale(1.55); transform-origin: 34% 55%; }  /* auto reminder settings */
+  45%  { transform: scale(1.5);  transform-origin: 62% 40%; }  /* "Boost your document completion rates" */
+  100% { transform: scale(1.7);  transform-origin: 64% 66%; }  /* the Upgrade button */
+}
+.wc:hover .wc__shot--pan { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .wc__shot--pan { animation: none; transform: scale(1.4); transform-origin: 50% 50%; }
+}
