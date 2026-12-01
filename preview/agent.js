@@ -123,6 +123,48 @@
     flipEl.addEventListener('click', () => { clearTimeout(timer); k = Math.floor(Math.random() * N) - 1; if (still) show(); else loop(); });
   }
 
+  // Gradient Studies card: the iframe is on the same origin, so show only the
+  // painting and roll a new composition every few seconds. The app keeps its
+  // history in localStorage, so that is restored after each roll.
+  const gsFrame = document.querySelector('.wc__live');
+  if (gsFrame) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    gsFrame.addEventListener('load', () => {
+      let doc;
+      try { doc = gsFrame.contentDocument; } catch (e) { return; }
+      const cv = doc && doc.getElementById('cv');
+      if (!cv) return;
+      const st = doc.createElement('style');
+      st.textContent = 'body>*{visibility:hidden}.frame,.frame *{visibility:visible}' +
+        '.frame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;z-index:99999;transition:opacity .45s ease}' +
+        '.frame canvas{width:100%!important;height:100%!important;object-fit:cover}.frame.gs-out{opacity:0}';
+      doc.head.appendChild(st);
+      gsFrame.classList.add('is-painting');
+      if (still) return;
+      const ls = gsFrame.contentWindow.localStorage;
+      const snap = {};
+      try { for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k.startsWith('bloom-field')) snap[k] = ls.getItem(k); } } catch (e) {}
+      const restore = () => {
+        try {
+          for (let i = ls.length - 1; i >= 0; i--) { const k = ls.key(i); if (k.startsWith('bloom-field') && !(k in snap)) ls.removeItem(k); }
+          for (const k in snap) ls.setItem(k, snap[k]);
+        } catch (e) {}
+      };
+      const frame = doc.querySelector('.frame');
+      let visible = true;
+      new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(gsFrame);
+      setInterval(() => {
+        if (!visible || document.hidden) return;
+        frame.classList.add('gs-out');
+        setTimeout(() => {
+          cv.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+          setTimeout(restore, 300);
+          frame.classList.remove('gs-out');
+        }, 450);
+      }, 3600);
+    });
+  }
+
   // Location hover: coordinates scramble and settle; a small dotted globe
   // spins to Belgrade with a pulsing pin, plus the local time there.
   const loc = document.querySelector('.loc');
