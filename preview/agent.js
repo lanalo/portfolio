@@ -142,7 +142,9 @@
       const st = doc.createElement('style');
       st.textContent = 'body>*{visibility:hidden}.frame,.frame *{visibility:visible}' +
         '.frame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;z-index:99999;transition:opacity .45s ease}' +
-        '.frame canvas{width:100%!important;height:100%!important;object-fit:cover}.frame.gs-out{opacity:0}';
+        '.frame canvas{width:100%!important;height:100%!important;object-fit:cover}.frame.gs-out{opacity:0}' +
+        // ancestors with a transform would trap the fixed frame inside them
+        '.main,*:has(> .frame),*:has(.frame){transform:none!important;contain:none!important;filter:none!important;animation:none!important}';
       doc.head.appendChild(st);
       gsFrame.classList.add('is-painting');
       if (still) return;
