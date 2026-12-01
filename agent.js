@@ -129,11 +129,16 @@
   const gsFrame = document.querySelector('.wc__live');
   if (gsFrame) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    gsFrame.addEventListener('load', () => {
+    // The iframe can finish loading before this script runs, and the app
+    // builds its canvas after load, so poll until the painting is there.
+    let tries = 0, started = false;
+    const tryStart = () => {
+      if (started) return;
       let doc;
       try { doc = gsFrame.contentDocument; } catch (e) { return; }
-      const cv = doc && doc.getElementById('cv');
-      if (!cv) return;
+      const cv = doc && doc.readyState !== 'loading' && doc.getElementById('cv');
+      if (!cv || !doc.querySelector('.frame')) { if (++tries < 60) setTimeout(tryStart, 250); return; }
+      started = true;
       const st = doc.createElement('style');
       st.textContent = 'body>*{visibility:hidden}.frame,.frame *{visibility:visible}' +
         '.frame{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;margin:0!important;z-index:99999;transition:opacity .45s ease}' +
@@ -162,7 +167,9 @@
           frame.classList.remove('gs-out');
         }, 450);
       }, 3600);
-    });
+    };
+    gsFrame.addEventListener('load', () => { tries = 0; tryStart(); });
+    tryStart();
   }
 
   // Location hover: coordinates scramble and settle; a small dotted globe

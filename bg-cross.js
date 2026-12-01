@@ -2,11 +2,11 @@
 // the pointer enlarge and darken, then ease back. No rotation. Scrolls with
 // the page. Now and then a gust ripples across part of the grid, like wind.
 // Still under reduced motion.
-// Tweaking panel: open with ?tweak (remembered), close for good with ?notweak.
+// The grid sits above the page with a difference blend, so crosses invert
+// whatever they pass over (cards, images, text) and stay visible everywhere.
 {
-  const DEFAULTS = { spacing: 24, size: 1.5, grow: 3, reach: 180, rest: 0.16, active: 0.45, follow: 0.18, linger: 0.35, gusts: 0.2, gustStrength: 0.7, sway: 3 };
-  let cfg = { ...DEFAULTS };
-  try { Object.assign(cfg, JSON.parse(localStorage.getItem('crosscfg') || '{}')); } catch (e) {}
+  const DEFAULTS = { spacing: 17, size: 0.7, grow: 1.4, reach: 80, rest: 0.16, active: 0.66, follow: 0.1, linger: 0.67, gusts: 0.2, gustStrength: 0.7, sway: 3 };
+  const cfg = { ...DEFAULTS };
 
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = document.createElement('canvas');
@@ -14,7 +14,7 @@
   cv.setAttribute('aria-hidden', 'true');
   document.body.prepend(cv);
   const g = cv.getContext('2d');
-  const INK = '40, 38, 36';
+  const INK = '255, 255, 255';
   let W, H, dpr;
   let mx = -9999, my = -9999, sx = -9999, sy = -9999, energy = 0;
 
@@ -104,56 +104,5 @@
       requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
-  }
-
-  // ---------- tweaking panel ----------
-  const qs = new URLSearchParams(location.search);
-  try {
-    if (qs.has('tweak')) localStorage.setItem('tweakmode', '1');
-    if (qs.has('notweak')) localStorage.removeItem('tweakmode');
-  } catch (e) {}
-  let on = false;
-  try { on = localStorage.getItem('tweakmode') === '1'; } catch (e) {}
-  if (on) {
-    const F = [
-      ['spacing', 'Spacing', 10, 60, 1, 'px'],
-      ['size', 'Cross size', 0.5, 6, 0.1, 'px'],
-      ['grow', 'Grow near mouse', 0, 12, 0.1, 'px'],
-      ['reach', 'Reach', 40, 500, 5, 'px'],
-      ['rest', 'Opacity at rest', 0, 0.6, 0.01, ''],
-      ['active', 'Opacity near mouse', 0, 1, 0.01, ''],
-      ['follow', 'Follow speed', 0.02, 1, 0.01, ''],
-      ['linger', 'Glow while resting', 0, 1, 0.01, ''],
-      ['gusts', 'Gusts per second', 0, 1, 0.01, ''],
-      ['gustStrength', 'Gust strength', 0, 1.5, 0.01, ''],
-      ['sway', 'Gust sway', 0, 10, 0.1, 'px'],
-    ];
-    const p = document.createElement('div');
-    p.className = 'xtweak';
-    p.innerHTML = '<div class="xtweak__head"><b>Crosses</b><button type="button" data-x="min" aria-label="Minimise">–</button></div>' +
-      '<div class="xtweak__body">' + F.map(([k, l, mn, mx2, st]) =>
-        `<label><span>${l}</span><input type="range" min="${mn}" max="${mx2}" step="${st}" data-k="${k}"><output data-o="${k}"></output></label>`).join('') +
-      '<div class="xtweak__btns"><button type="button" data-x="gust">Gust</button><button type="button" data-x="copy">Copy settings</button><button type="button" data-x="reset">Reset</button></div></div>';
-    document.body.appendChild(p);
-    const dec = st => st >= 1 ? 0 : st >= 0.1 ? 1 : 2;
-    const sync = () => {
-      p.querySelectorAll('input').forEach(i => { i.value = cfg[i.dataset.k]; });
-      F.forEach(([k, , , , st, u]) => { p.querySelector(`[data-o="${k}"]`).textContent = (+cfg[k]).toFixed(dec(st)) + u; });
-    };
-    const save = () => { try { localStorage.setItem('crosscfg', JSON.stringify(cfg)); } catch (e) {} };
-    sync();
-    p.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; cfg[k] = +e.target.value; save(); sync(); draw(); });
-    p.addEventListener('click', e => {
-      const x = e.target.dataset.x;
-      if (x === 'reset') { cfg = { ...DEFAULTS }; save(); sync(); draw(); }
-      if (x === 'gust') spawnGust();
-      if (x === 'copy') {
-        const t = JSON.stringify(cfg);
-        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
-          () => { e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy settings'; }, 1200); },
-          () => { e.target.textContent = 'Copy failed'; });
-      }
-      if (x === 'min') { p.classList.toggle('is-min'); e.target.textContent = p.classList.contains('is-min') ? '+' : '–'; }
-    });
   }
 }
