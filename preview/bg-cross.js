@@ -73,7 +73,7 @@
     if (!hoverR || hoverA < 0.01) return;
     const hr = hoverR;
     const oy = scrollY % S;
-    g.lineWidth = 1; g.lineCap = 'butt';
+    g.lineWidth = 1.25; g.lineCap = "butt";
     g.strokeStyle = `rgba(${INK}, ${cfg.rest})`;
     g.beginPath();
     const act = [], media = [];
@@ -94,7 +94,7 @@
     for (let n = 0; n < media.length; n += 3) {
       const x = media[n], y = media[n + 1], k = media[n + 2];
       g.strokeStyle = `rgba(${TOMATO}, ${(0.75 + k * 0.25) * hoverA})`;
-      g.beginPath(); plus(x, y, cfg.size + 0.3 + k * cfg.grow); g.stroke();
+      g.beginPath(); plus(x, y, cfg.size + 1.3 + k * cfg.grow * 1.5); g.stroke();
     }
   }
 
